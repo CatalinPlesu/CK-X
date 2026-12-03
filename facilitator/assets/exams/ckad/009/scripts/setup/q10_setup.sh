@@ -14,7 +14,7 @@ if kubectl get namespace $NS &> /dev/null; then
 fi
 kubectl create namespace $NS
 
-kubectl apply -f - <<'EOF'
+if ! kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: Pod
 metadata:
@@ -29,9 +29,13 @@ spec:
     imagePullPolicy: IfNotPresent
     command: ["bash", "-c"]
     args:
-    - echo "starting app v0.7.3"; sleep 30; echo "ERROR: upstream service unreachable"; exit 1
+    - 'echo "starting app v0.7.3"; sleep 30; echo "ERROR: upstream service unreachable"; exit 1'
   restartPolicy: Always
 EOF
+then
+    echo "ERROR: failed to create pod 'mystery-pod' in namespace '$NS'" >&2
+    exit 1
+fi
 
 mkdir -p /course/10
 # remove stale output from a previous run
