@@ -323,6 +323,16 @@ document.addEventListener('DOMContentLoaded', function() {
         
         let hasPremium = false;
         
+        // Add filtered labs first so the free labs are visible and become the
+        // default choice. The premium bundle stays opt-in at the bottom.
+        filteredLabs.forEach(lab => {
+            const option = document.createElement('option');
+            option.value = lab.id;
+            option.textContent = `🆓 ${lab.name}`;
+            option.setAttribute('data-premium', 'false');
+            examNameSelect.appendChild(option);
+        });
+        
         // Add premium exam option if available for this category
         if (premiumExams[category]) {
             const premiumOption = document.createElement('option');
@@ -334,28 +344,19 @@ document.addEventListener('DOMContentLoaded', function() {
             hasPremium = true;
         }
         
-        // Add filtered labs to the dropdown with FREE badge
-        filteredLabs.forEach(lab => {
-            const option = document.createElement('option');
-            option.value = lab.id;
-            option.textContent = `🆓 ${lab.name}`;
-            option.setAttribute('data-premium', 'false');
-            examNameSelect.appendChild(option);
-        });
-        
         // Enable the lab name select
         examNameSelect.disabled = false;
         
-        // Select premium exam by default if available, otherwise select first free lab
-        if (hasPremium) {
+        // Select the first free lab by default. Premium is opt-in.
+        if (filteredLabs.length > 0) {
+            examNameSelect.value = filteredLabs[0].id;
+            updateLabDescription(filteredLabs[0]);
+        } else if (hasPremium) {
             examNameSelect.value = `premium_${category}`;
             // Trigger the change event to show premium description
             const selectedOption = examNameSelect.options[examNameSelect.selectedIndex];
             const premiumUrl = selectedOption.getAttribute('data-url');
             showPremiumDescription(category, premiumUrl);
-        } else if (filteredLabs.length > 0) {
-            examNameSelect.value = filteredLabs[0].id;
-            updateLabDescription(filteredLabs[0]);
         } else {
             examDescription.textContent = 'No labs available for this category.';
             startSelectedExamBtn.disabled = true;
@@ -410,6 +411,7 @@ document.addEventListener('DOMContentLoaded', function() {
         examDescription.innerHTML = descriptionHTML;
         selectedLab = lab;
         startSelectedExamBtn.disabled = false;
+        startSelectedExamBtn.textContent = 'START EXAM';
     }
     
     // Event listener for the exam category select

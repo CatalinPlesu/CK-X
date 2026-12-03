@@ -840,8 +840,9 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Session terminated successfully:', data);
             // Stop timer
                 TimerService.stopTimer();
-            // Redirect to main page
-            window.location.href = '/';
+            // The session end evaluates the exam and preserves the result,
+            // so land on it rather than the dashboard.
+            window.location.href = `/results?id=${examId}`;
         })
         .catch(error => {
             console.error('Error terminating session:', error);

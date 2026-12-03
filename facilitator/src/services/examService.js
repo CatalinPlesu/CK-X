@@ -395,18 +395,62 @@ async function endExam(examId) {
   try {
     // Get current exam ID to verify this is the active exam
     const currentExamId = await redisClient.getCurrentExamId();
-    
+
     if (currentExamId !== examId) {
-      logger.warn(`Attempted to end exam ${examId} but current exam is ${currentExamId || 'not set'}`);
+      // Refuse to touch anything: cleanup is not exam-scoped (it clears the
+      // jumphost and the lab namespaces wholesale), so terminating an id that
+      // is not the active exam would destroy another exam's environment.
+      logger.warn(`Refused to end exam ${examId} (current exam is ${currentExamId || 'not set'})`);
+      return {
+        success: false,
+        error: 'Not the active exam',
+        message: currentExamId
+          ? `Exam ${examId} is not the active exam. End exam ${currentExamId} instead.`
+          : 'There is no active exam to end.'
+      };
+    }
+
+    // Evaluate the exam before tearing the environment down, so terminating a
+    // session always leaves a result behind. The cleanup below destroys the
+    // very cluster state the verification scripts inspect, so the evaluation
+    // must run to completion first.
+    let status = await redisClient.getExamStatus(examId);
+    if (status === 'EVALUATING') {
+      // An evaluation started via END EXAM is still running; wait for it
+      // instead of racing a second one against it.
+      const deadline = Date.now() + 6 * 60 * 1000;
+      while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        status = await redisClient.getExamStatus(examId);
+        if (status === 'EVALUATED' || status === 'EVALUATION_FAILED') break;
+      }
+      logger.info(`Waited for in-flight evaluation of exam ${examId}; status is now ${status}`);
+    }
+    if (status && status !== 'EVALUATED' && status !== 'EVALUATING') {
+      logger.info(`Exam ${examId} is ${status}; evaluating before termination`);
+      const questionsResponse = await getExamQuestions(examId);
+      if (questionsResponse.success) {
+        await redisClient.updateExamStatus(examId, 'EVALUATING');
+        try {
+          await jumphostService.evaluateExamOnJumphost(examId, questionsResponse.data.questions);
+        } catch (evaluationError) {
+          logger.error(`Pre-termination evaluation failed for exam ${examId}`, {
+            error: evaluationError.message
+          });
+        }
+      } else {
+        logger.error(`Could not load questions to evaluate exam ${examId} before termination`);
+      }
     }
 
     // Clean up the exam environment
     try {
       await jumphostService.cleanupExamEnvironment(examId);
       
-      // Clear the current exam info 
+      // Release the active-exam slot only. The exam info, status and result
+      // are deliberately kept so the results and answers pages for this
+      // exam keep working after the session is gone.
       await redisClient.deleteCurrentExamId();
-      await redisClient.deleteAllExamData(examId);
     } catch (cleanupError) {
       logger.error(`Error cleaning up exam environment for exam ${examId}`, {
         error: cleanupError.message
