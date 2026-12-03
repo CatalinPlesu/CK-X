@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 12: projected serviceaccount token with a custom audience
 
 NS=projtoken

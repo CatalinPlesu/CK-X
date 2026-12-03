@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 18: PURGE every helm repository (candidate + root) so
 # the candidate must add Bitnami themselves, serve the local chart repo,
 # and seed a stuck pending-install release in q18.

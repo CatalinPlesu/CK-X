@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 2: release shop seeded with 4 revisions, currently deployed on a BROKEN rollback
 
 NS=q02

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 7: six look-alike pods in saturn, the my-happy-shop one
 # is only identifiable via its annotation
 

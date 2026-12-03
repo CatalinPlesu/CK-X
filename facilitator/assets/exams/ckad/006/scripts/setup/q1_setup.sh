@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 1: broken Dockerfile (runs as root), local registry, non-root deployment
 
 NS=registry

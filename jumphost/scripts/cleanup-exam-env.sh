@@ -34,6 +34,24 @@ if [ -f "$STATE_DIR/created-namespaces.txt" ] && [ -f "$KUBECONFIG" ]; then
     log "Deleting namespace created by the lab: $ns"
     kubectl delete namespace "$ns" --ignore-not-found=true --wait=false
   done < "$STATE_DIR/created-namespaces.txt"
+  # Namespace deletion on the shared minikube cluster occasionally never
+  # completes: the namespace stays Terminating forever and the next exam's
+  # bootstrap then fails to recreate it ("... is being terminated" retry
+  # loops). Force-complete the finalization of anything still stuck so the
+  # wedge cannot leak into the next exam run.
+  sleep 10
+  kubectl get namespaces --field-selector=status.phase=Terminating -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null | while read -r ns; do
+    [ -n "$ns" ] || continue
+    if kubectl get namespace "$ns" -o json 2>/dev/null | python3 -c '
+import json, sys
+n = json.load(sys.stdin)
+n["spec"]["finalizers"] = []
+print(json.dumps(n))' 2>/dev/null | kubectl replace --raw "/api/v1/namespaces/$ns/finalize" -f - > /dev/null 2>&1; then
+      log "Force-finalized stuck namespace '$ns'"
+    else
+      log "WARNING: could not force-finalize namespace '$ns'"
+    fi
+  done
 else
   log "No namespace snapshot found; skipping namespace cleanup"
 fi

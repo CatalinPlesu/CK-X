@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: clean state for Pod pod6 in default
 
 # default is shared between questions and not owned by this script, only

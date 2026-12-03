@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 13: Deployments api and frontend with Services in cedar
 
 NS=cedar

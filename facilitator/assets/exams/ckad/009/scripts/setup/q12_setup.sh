@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 12: IngressClass traefik plus Deployments/Servations app1 and app2
 
 NS=titan

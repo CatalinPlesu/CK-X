@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 15: Deployment 'locked' crashloops for two stacked reasons
 # (read-only /tmp AND privileged port 80 as non-root) while carrying a strict
 # securityContext the candidate must keep intact.

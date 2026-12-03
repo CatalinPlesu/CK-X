@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 4: local Helm chart repository on localhost:6000 plus
 # four releases in birch (three deployed, one stuck in pending-install)
 
@@ -9,7 +12,7 @@ BASE=/course/4
 # context is recreated below, and the chart repo server is restarted
 rm -rf $BASE
 mkdir -p $BASE/repo $BASE/charts
-pkill -f "http.server 6000" > /dev/null 2>&1
+pkill -f "http.server 6000" > /dev/null 2>&1 || true
 sleep 1
 
 # --- Chart sources -----------------------------------------------------------
@@ -152,7 +155,7 @@ curl -sf http://localhost:6000/index.yaml > /dev/null 2>&1 \
 # HOME=/home/candidate, so configure and mirror the repo config for both
 mkdir -p /home/candidate/.config/helm /home/candidate/.cache/helm 2> /dev/null
 export HOME=/home/candidate
-helm repo remove examcharts > /dev/null 2>&1
+helm repo remove examcharts > /dev/null 2>&1 || true
 helm repo add examcharts http://localhost:6000 > /dev/null
 helm repo update > /dev/null
 mkdir -p /root/.config/helm /root/.cache/helm

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 4: Deployment roll on nginx:1.25 (revision 1) - the
 # candidate walks update -> broken -> rollback-to-revision-2.
 

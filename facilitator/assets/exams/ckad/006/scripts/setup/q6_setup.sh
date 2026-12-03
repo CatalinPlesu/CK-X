@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: helm release web-nginx upgraded onto a broken image revision
 
 NS=helm-roll

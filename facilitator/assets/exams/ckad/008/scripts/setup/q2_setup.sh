@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 2: pod flaky fails once then recovers (restarts: 1)
 # so --previous logs exist with a deterministic marker.
 

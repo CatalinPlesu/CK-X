@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 4: empty workspace - the candidate builds, lints, packages and installs their own chart
 
 NS=q04

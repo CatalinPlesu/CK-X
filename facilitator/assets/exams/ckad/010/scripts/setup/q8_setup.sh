@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 8: Deployment api-new-c32 in aspen, broken revision 5
 # with a misspelled image, history of 5 revisions
 

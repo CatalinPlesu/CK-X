@@ -94,14 +94,77 @@ rm -rf "$STATE_DIR"
 mkdir -p "$STATE_DIR"
 kubectl get namespaces --field-selector=status.phase=Active -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' | sort > "$STATE_DIR/namespaces-before.txt"
 
-#Run setup scripts
+#Run setup scripts. Every setup script runs with `set -e`, so a failed
+# kubectl call aborts it before it can claim success. A failing script is
+# reported and retried once after wedged namespaces were force-finalized,
+# instead of the whole bootstrap pretending everything worked.
+SETUP_FAILURES=0
+FAILED_SCRIPTS=""
 for script in /tmp/exam-assets/scripts/setup/q*_setup.sh; do
   [ -e "$script" ] || continue
-  $script
+  rc=0
+  $script || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    log "SETUP FAILED: $script (exit $rc)"
+    SETUP_FAILURES=$((SETUP_FAILURES+1))
+    FAILED_SCRIPTS="$FAILED_SCRIPTS $script"
+  fi
 done
+
+# Namespace deletion on the shared minikube cluster occasionally never
+# completes (a finalizer wedge leaves the namespace Terminating forever), and
+# every recreate attempt then fails with "namespace ... is being terminated".
+# Force-complete those finalizations, then give the failed setup scripts
+# exactly one retry before reporting failure.
+force_finalize_terminating_namespaces() {
+  kubectl get namespaces --field-selector=status.phase=Terminating -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null | while read -r ns; do
+    [ -z "$ns" ] && continue
+    kubectl get namespace "$ns" -o json 2>/dev/null | python3 -c '
+import json, sys
+n = json.load(sys.stdin)
+n["spec"]["finalizers"] = []
+print(json.dumps(n))' 2>/dev/null | kubectl replace --raw "/api/v1/namespaces/$ns/finalize" -f - > /dev/null 2>&1 \
+      && log "Force-finalized stuck namespace '$ns'" \
+      || log "WARNING: could not force-finalize namespace '$ns'"
+  done
+}
+
+if [ "$SETUP_FAILURES" -gt 0 ]; then
+  log "Force-finalizing wedged namespaces and retrying $SETUP_FAILURES failed setup script(s)"
+  force_finalize_terminating_namespaces
+  for script in $FAILED_SCRIPTS; do
+    if $script; then
+      SETUP_FAILURES=$((SETUP_FAILURES-1))
+      log "Retry succeeded: $script"
+    else
+      log "SETUP STILL FAILING after retry: $script"
+    fi
+  done
+fi
+
+# Post-setup verification: an exam can ship verify_setup.sh next to its setup
+# scripts to assert the initial state every task text promises (existing
+# resources, clean slates, task files). It catches a setup script that
+# "succeeded" without producing the promised state.
+VERIFY_FAILURES=0
+VERIFY_SCRIPT=/tmp/exam-assets/scripts/setup/verify_setup.sh
+if [ -f "$VERIFY_SCRIPT" ]; then
+  log "Running post-setup verification of the promised initial state"
+  if ! bash "$VERIFY_SCRIPT"; then
+    VERIFY_FAILURES=1
+    log "POST-SETUP VERIFICATION FAILED: the environment does not match the tasks' promised initial state"
+  else
+    log "Post-setup verification passed"
+  fi
+fi
 
 kubectl get namespaces -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' | sort > "$STATE_DIR/namespaces-after.txt"
 comm -13 "$STATE_DIR/namespaces-before.txt" "$STATE_DIR/namespaces-after.txt" > "$STATE_DIR/created-namespaces.txt"
+
+if [ "$SETUP_FAILURES" -gt 0 ] || [ "$VERIFY_FAILURES" -gt 0 ]; then
+  log "Exam environment preparation finished with $SETUP_FAILURES failed setup script(s) and verification status $([ "$VERIFY_FAILURES" -gt 0 ] && echo FAILED || echo OK)"
+  exit 1
+fi
 
 log "Exam environment preparation completed successfully"
 exit 0

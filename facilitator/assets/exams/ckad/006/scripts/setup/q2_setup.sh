@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 2: pod that crash loops because its entrypoint refuses to run as root
 
 NS=secfix

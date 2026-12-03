@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 20: plain namespace - candidate authors the Widget CRD
 # from scratch, applies it and creates two custom resources.
 

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 16: Deployment cleaner with log file and YAML file in fir
 
 NS=fir

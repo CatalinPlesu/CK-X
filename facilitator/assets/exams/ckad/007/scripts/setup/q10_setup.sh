@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 10: pre-installed Database CRD + a deliberately
 # REJECTED Database manifest that the candidate must fix in place
 

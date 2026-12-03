@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 1: install webchart 0.1.0 from the local repo as release blog (values file + --set overrides)
 
 NS=q01

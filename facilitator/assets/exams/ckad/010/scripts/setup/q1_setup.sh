@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 1: labelled ConfigMaps in pine-project1 and pine-project2
 
 # This script owns both namespaces, so recreate them to guarantee a clean,

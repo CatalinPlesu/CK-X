@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 5: kustomize base + empty prod overlay (JSON6902 drill).
 # The base must remain untouched - baseline hashes are stored outside the
 # candidate tree in /root/.ckx-baselines.

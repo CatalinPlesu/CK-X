@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: bake an ARG as ENV, verify through a Job
 
 NS=kiln

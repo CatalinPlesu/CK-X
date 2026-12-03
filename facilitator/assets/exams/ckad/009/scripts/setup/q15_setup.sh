@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 15: Deployment web-moon mounting a ConfigMap that does not exist yet
 
 NS=moon

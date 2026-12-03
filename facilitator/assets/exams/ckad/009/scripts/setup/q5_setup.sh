@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 5: Secret neptune-secret-1 bound to ServiceAccount neptune-sa-v2
 
 NS=neptune

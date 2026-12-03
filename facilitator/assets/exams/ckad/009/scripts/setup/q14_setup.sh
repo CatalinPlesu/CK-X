@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 14: apache Deployment jupiter-crew-deploy with ClusterIP Service
 
 NS=jupiter

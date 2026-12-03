@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 5: empty namespace + bitnami repo, candidate installs web-nginx
 
 NS=helm-ns

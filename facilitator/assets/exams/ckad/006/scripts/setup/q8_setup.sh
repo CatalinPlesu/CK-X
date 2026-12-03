@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 8: frontend/backend/intruder workloads awaiting NetworkPolicies
 
 NS=netpol-ns

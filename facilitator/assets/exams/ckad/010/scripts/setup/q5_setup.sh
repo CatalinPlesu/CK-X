@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 5: clean namespace aspen for the aspen-beat CronJob
 
 NS=aspen

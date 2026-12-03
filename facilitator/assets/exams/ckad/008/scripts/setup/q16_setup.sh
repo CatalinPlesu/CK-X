@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 16: two deployments (web 2 replicas, api 1 replica) -
 # candidate builds web-svc, api-svc and the path-routed Ingress.
 

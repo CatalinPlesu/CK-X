@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 7: api + two clients in harbor, ready for NetworkPolicy end-to-end proof
 
 NS=harbor

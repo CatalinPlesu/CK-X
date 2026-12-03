@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 7: Deployment cherry-app plus a deprecated HPA file
 
 NS=cherry

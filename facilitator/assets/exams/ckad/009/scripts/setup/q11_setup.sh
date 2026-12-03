@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 11: docker build context for the sun-cipher Golang app,
 # local registry, and a container image archive to load
 

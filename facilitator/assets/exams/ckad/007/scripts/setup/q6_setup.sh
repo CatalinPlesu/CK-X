@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: overlay with both strategic-merge and JSON6902 patches
 
 NS=q06

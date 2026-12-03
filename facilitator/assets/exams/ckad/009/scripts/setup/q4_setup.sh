@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 4: blue-green deployments web-blue/web-green and Service web-svc
 
 NS=venus

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 17: api deployment + service, plus an allowed and a
 # blocked client pod for live NetworkPolicy proofs.
 

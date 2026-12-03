@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: Deployment cassini with 4 replicas and APP_VERSION=1
 
 NS=mercury

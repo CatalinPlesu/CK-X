@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 3: single-container pod web (nginx:1.25) the candidate
 # must rebuild into an init + sidecar three-container pod (delete + recreate).
 

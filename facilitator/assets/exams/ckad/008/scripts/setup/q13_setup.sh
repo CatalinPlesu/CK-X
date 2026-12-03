@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 13: Deployment api with a readiness probe pointed at
 # the wrong port (8080) - pods never become Ready until the candidate fixes it.
 

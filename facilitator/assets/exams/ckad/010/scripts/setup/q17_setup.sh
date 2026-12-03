@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 17: Kustomize canary setups in tea-one and tea-two
 
 # This script owns both namespaces, so recreate them. Deployments from a

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 15: constrained namespace cedar-limited with LimitRange,
 # ResourceQuota and Deployment reporter
 

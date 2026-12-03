@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 3: repair a fat, broken single-stage Dockerfile
 
 NS=smelt

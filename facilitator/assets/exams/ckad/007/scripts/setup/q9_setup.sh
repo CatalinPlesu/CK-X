@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 9: CRD with schema, defaults, printer columns + Widgets
 # The candidate writes the CRD themselves; setup only guarantees a clean
 # slate and drops the server-side dry-run probe manifests used by validation.

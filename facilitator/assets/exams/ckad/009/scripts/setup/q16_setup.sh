@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 16: Deployment harvester with sidecar, wrong pull policies
 # and a too-short termination grace period
 

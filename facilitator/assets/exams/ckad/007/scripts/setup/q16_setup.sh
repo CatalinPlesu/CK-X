@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 16: backend deployment (3 replicas, named port) behind a
 # normal ClusterIP Service, plus a shell-less pause pod the candidate must debug.
 

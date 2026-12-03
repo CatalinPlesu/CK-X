@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 17: fresh namespace only - the candidate builds the SA,
 # Role, RoleBinding and the projected-token pod themselves.
 

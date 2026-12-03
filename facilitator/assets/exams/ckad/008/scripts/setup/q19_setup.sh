@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 19: helm repos purged again (belt and braces), shop
 # release installed healthy then upgraded to a broken image tag (candidate
 # rolls back), plus a PV and a WRONG-storageclass PVC file to repair.

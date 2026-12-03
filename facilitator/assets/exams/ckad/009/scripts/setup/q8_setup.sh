@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 8: Deployment slow-starter, nginx starts after ~10 seconds
 
 NS=ceres

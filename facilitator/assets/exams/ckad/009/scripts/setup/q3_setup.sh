@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 3: ensure namespace neptune exists (job is created by the candidate)
 
 NS=neptune

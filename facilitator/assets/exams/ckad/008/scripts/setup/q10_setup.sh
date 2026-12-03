@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 10: plain namespace - candidate builds secret, SA and
 # the projected-token pod plus the automount-disabled pod.
 

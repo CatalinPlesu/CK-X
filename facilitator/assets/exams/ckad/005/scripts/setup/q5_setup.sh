@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 5: helm release galleon-app at revision 2 (nginx:1.26, 2 replicas)
 
 NS=galleon

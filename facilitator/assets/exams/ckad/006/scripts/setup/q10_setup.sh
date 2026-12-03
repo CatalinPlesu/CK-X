@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 10: ephemeral debug container on a shell-less pod
 
 NS=ephemeral

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 15: backend deployment behind a NORMAL ClusterIP
 # Service plus a shell-less pause pod - headless SRV capture via an
 # ephemeral debug container.

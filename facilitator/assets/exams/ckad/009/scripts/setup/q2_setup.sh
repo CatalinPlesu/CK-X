@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 2: namespace neptune with ServiceAccount neptune-sa-v2
 
 NS=neptune

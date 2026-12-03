@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 7: release broken-app left in a FAILED state after someone
 # rolled back onto the same broken revision
 

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: helm release regatta-app deliberately left deployed on a BROKEN revision
 
 NS=regatta

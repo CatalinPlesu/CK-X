@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 12: broken lockdown.yaml (no security context) the
 # candidate must fix IN THE FILE, then apply.
 

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 3: release api on webchart 0.1.0 with overrides the candidate must keep
 
 NS=q03

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 10: Pod mystery-pod that crashes about every 30 seconds
 
 NS=triton

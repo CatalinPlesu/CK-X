@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 14: web / api / db / other pods, ready for NetworkPolicy lockdown.
 # NOTE: the cluster CNI (kindnet) reliably enforces INGRESS policies; egress deny
 # breaks return traffic of allowed flows. The design is therefore ingress-deny +

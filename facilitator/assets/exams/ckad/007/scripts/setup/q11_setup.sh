@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 11: a working certificate operator driven through its
 # Cert CRD. Setup installs SA/RBAC/CRD/controller, pre-flights the reconcile
 # loop with a scratch Cert, then removes the scratch objects so the

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 1: core pod with env var + dry-run YAML deliverable
 
 NS=q01

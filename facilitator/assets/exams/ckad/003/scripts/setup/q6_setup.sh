@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Fail loudly: a partially applied setup must never report success.
+set -e
+
 # Setup for Question 6: pre-create a helm release at revision 2 (2 replicas)
 # so the candidate can roll it back to revision 1 (1 replica)
 
