@@ -40,8 +40,12 @@ RUN curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/s
     && ./get_helm.sh \
     && rm get_helm.sh
 
-#override docker daemon to use cfg2group
-RUN echo '{ "exec-opts": ["native.cgroupdriver=cgroupfs"] }' > /etc/docker/daemon.json
+#override docker daemon: cgroupfs group driver, and the vfs storage driver.
+# The jumphost itself runs on an overlayfs backing store, so the nested
+# dockerd cannot create its own overlay mounts (Docker-in-Docker limitation)
+# and image operations fail with "failed to mount ... invalid argument".
+# vfs is slower but works on any backing filesystem.
+RUN echo '{ "exec-opts": ["native.cgroupdriver=cgroupfs"], "storage-driver": "vfs" }' > /etc/docker/daemon.json
 
 # Set up SSH server
 RUN mkdir -p /var/run/sshd
@@ -85,6 +89,10 @@ EXPOSE 22
 
 RUN echo "export TERM=xterm" >> /home/candidate/.bashrc
 RUN echo "export KUBECONFIG=/home/candidate/.kube/kubeconfig" >> /home/candidate/.bashrc
+# Flush history after every command so terminal sessions killed at exam end
+# never lose the candidate's work (bash only writes on clean exit otherwise).
+RUN echo "export PROMPT_COMMAND='history -a'" >> /home/candidate/.bashrc
+RUN echo "export HISTTIMEFORMAT='%F %T '" >> /home/candidate/.bashrc
 RUN echo "PS1='\[\e[32m\]\u@\h:\w\$ \[\e[0m\]'" >> /home/candidate/.bashrc
 
 #set kubectl autocompletion
