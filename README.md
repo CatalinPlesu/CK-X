@@ -41,6 +41,23 @@ For detailed installation instructions, please refer to our [Deployment Guide](s
 This checkout is configured to use an existing minikube cluster instead of the bundled k3d cluster.
 See [Running CK-X against an existing minikube cluster](docs/minikube-backend.md).
 
+## Instructions for Agents
+
+Quick operating manual for AI coding agents working in this repo.
+The whole product is a Docker Compose stack; treat every change as "edit file, rebuild one service, verify".
+
+- Launch everything: `docker compose up -d --build` from the repo root.
+- The user entry point is `nginx` on port `30080`; the UI is served by `webapp`, the backend API by `facilitator` under `/facilitator/api/v1/`.
+- Exam content lives in `facilitator/assets/exams/<cert>/<id>/`: `assessment.json`, `config.json`, `scripts/setup/`, `scripts/validation/`.
+- Anything under `facilitator/` is baked into the image: after editing it run `docker compose up -d --build facilitator`.
+- Same rule for the desktop: after editing `remote-desktop/` run `docker compose up -d --build remote-desktop`.
+- This checkout runs against a host minikube cluster, not the bundled k3d one: see `docs/minikube-backend.md`.
+- Starting an exam makes the `jumphost` run every `scripts/setup/q*_setup.sh` against the cluster.
+- Scoring runs the matching `scripts/validation/*.sh` on the jumphost at evaluation time; exit code 0 means the subtask passed.
+- Exam state and results live in `redis` under keys like `exam:result:<examId>` and survive container restarts.
+- Containers are `node:18-alpine`: no `python3`, limited tooling - prefer `kubectl`, `jq`, or `node -e` via `docker exec`.
+- Verify with `docker compose ps`, `docker compose logs <service>`, and by running one exam end to end before declaring success.
+
 ## Community & Support
 
 - Join our [Discord Community](https://discord.gg/6FPQMXNgG9) for discussions and support
