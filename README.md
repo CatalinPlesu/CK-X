@@ -10,6 +10,7 @@ A powerful Kubernetes certification practice environment that provides a realist
 
 - **Realistic exam environment** with web-based interface and remote desktop support
 - Comprehensive practice labs for **CKAD, CKA, CKS**, and other Kubernetes certifications
+- **Extended CKAD catalogue**: 8 additional exam simulators (Exams 3-10) added beyond the original set, each scored per subtask
 - **Smart evaluation system** with real-time solution verification
 - **Docker-based deployment** for easy setup and consistent environment
 - **Timed exam mode** with real exam-like conditions and countdown timer 
@@ -51,7 +52,9 @@ The whole product is a Docker Compose stack; treat every change as "edit file, r
 - Exam content lives in `facilitator/assets/exams/<cert>/<id>/`: `assessment.json`, `config.json`, `scripts/setup/`, `scripts/validation/`.
 - Anything under `facilitator/` is baked into the image: after editing it run `docker compose up -d --build facilitator`.
 - Same rule for the desktop: after editing `remote-desktop/` run `docker compose up -d --build remote-desktop`.
-- This checkout runs against a host minikube cluster, not the bundled k3d one: see `docs/minikube-backend.md`.
+- This checkout needs a Kubernetes backend reachable from the jumphost container.
+- It is wired for a host minikube cluster: a generated kubeconfig is mounted into the jumphost at `/home/candidate/.kube/kubeconfig` and the jumphost joins the cluster's Docker network (see `docs/minikube-backend.md`).
+- Other local backends work the same way (kind, k3d, ...): point that kubeconfig mount at your cluster and make sure the jumphost can reach the API server, e.g. by joining the right Docker network.
 - Starting an exam makes the `jumphost` run every `scripts/setup/q*_setup.sh` against the cluster.
 - Scoring runs the matching `scripts/validation/*.sh` on the jumphost at evaluation time; exit code 0 means the subtask passed.
 - Exam state and results live in `redis` under keys like `exam:result:<examId>` and survive container restarts.
