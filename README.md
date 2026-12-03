@@ -49,7 +49,9 @@ The whole product is a Docker Compose stack; treat every change as "edit file, r
 
 - Launch everything: `docker compose up -d --build` from the repo root.
 - The user entry point is `nginx` on port `30080`; the UI is served by `webapp`, the backend API by `facilitator` under `/facilitator/api/v1/`.
-- Exam content lives in `facilitator/assets/exams/<cert>/<id>/`: `assessment.json`, `config.json`, `scripts/setup/`, `scripts/validation/`.
+- Exam content lives in `facilitator/assets/exams/<cert>/<id>/`: `assessment.json`, `config.json`, and either
+  - declarative assets: `manifests/` (YAML applied by the bootstrap), `taskfiles/` (copied to `/course/`), `hooks/{pre,post}/` (the few steps that need code), optional `verify_setup.sh` asserting the promised initial state, or
+  - the legacy `scripts/setup/q*_setup.sh` scripts (run with `set -e`; exams that still use them).
 - Anything under `facilitator/` is baked into the image: after editing it run `docker compose up -d --build facilitator`.
 - Same rule for the desktop: after editing `remote-desktop/` run `docker compose up -d --build remote-desktop`.
 - This checkout needs a Kubernetes backend reachable from the jumphost container.

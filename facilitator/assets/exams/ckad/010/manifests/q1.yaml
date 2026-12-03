@@ -1,0 +1,324 @@
+# Generated from scripts/setup/q1_setup.sh - do not edit by hand.
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-0d1e2f
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-12abcd
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-1a3b5d
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-2d3e4f
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-3a4b5c
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-5a6b7c
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-6d7e8f
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-7a8b9c
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-7d9e1b
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-8d9e0f
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-9a0b1c
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-a1b2c3
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-bcdef0
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-d4e5f6
+  namespace: pine-project1
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-0a1b2e
+  namespace: pine-project1
+  labels:
+    purpose: app-config
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-3c4d5b
+  namespace: pine-project1
+  labels:
+    purpose: app-config
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-6f7a8b
+  namespace: pine-project1
+  labels:
+    purpose: app-config
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-1f2e3d
+  namespace: pine-project1
+  labels:
+    purpose: feature-flags
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-4f5e6d
+  namespace: pine-project1
+  labels:
+    purpose: feature-flags
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-7f8e9d
+  namespace: pine-project1
+  labels:
+    purpose: feature-flags
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-2f3a4b
+  namespace: pine-project1
+  labels:
+    purpose: archive
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-9c0d1e
+  namespace: pine-project1
+  labels:
+    purpose: archive
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-5d6e7c
+  namespace: pine-project1
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-8a9b0c
+  namespace: pine-project1
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-e0e167
+  namespace: pine-project2
+  labels:
+    purpose: expired
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-eaeb01
+  namespace: pine-project2
+  labels:
+    purpose: expired
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-eced23
+  namespace: pine-project2
+  labels:
+    purpose: expired
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-eeef45
+  namespace: pine-project2
+  labels:
+    purpose: expired
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-001122
+  namespace: pine-project2
+  labels:
+    purpose: app-config
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-aabb01
+  namespace: pine-project2
+  labels:
+    purpose: cache
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-ccdd23
+  namespace: pine-project2
+  labels:
+    purpose: feature-flags
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-eeff45
+  namespace: pine-project2
+  labels:
+    purpose: feature-flags
+---
+apiVersion: v1
+kind: ConfigMap
+data:
+  key: value
+metadata:
+  name: cf-334455
+  namespace: pine-project2

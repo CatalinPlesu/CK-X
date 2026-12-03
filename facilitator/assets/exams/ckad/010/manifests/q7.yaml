@@ -1,0 +1,26 @@
+# Generated from scripts/setup/q7_setup.sh - do not edit by hand.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cherry-app
+  namespace: cherry
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cherry-app
+  template:
+    metadata:
+      labels:
+        app: cherry-app
+    spec:
+      containers:
+      - name: cherry-app
+        image: nginx:1-alpine
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        ports:
+        - containerPort: 80

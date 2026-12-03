@@ -1,0 +1,50 @@
+# Generated from scripts/setup/q15_setup.sh - do not edit by hand.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: cedar-bounds
+  namespace: cedar-limited
+spec:
+  limits:
+  - default:
+      cpu: 20m
+      memory: 20Mi
+    defaultRequest:
+      cpu: 20m
+      memory: 20Mi
+    max:
+      cpu: 20m
+      memory: 20Mi
+    type: Container
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cedar-quota
+  namespace: cedar-limited
+spec:
+  hard:
+    requests.cpu: 40m
+    requests.memory: 40Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reporter
+  namespace: cedar-limited
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: reporter
+  template:
+    metadata:
+      labels:
+        app: reporter
+    spec:
+      containers:
+      - name: reporter
+        image: nginx:1-alpine
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80

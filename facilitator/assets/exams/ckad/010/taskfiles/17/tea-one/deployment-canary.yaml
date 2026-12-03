@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: canary
+  namespace: tea-one
+  labels:
+    app: tea-one
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tea-one
+      version: canary
+  template:
+    metadata:
+      labels:
+        app: tea-one
+        version: canary
+    spec:
+      containers:
+      - name: web
+        image: nginx:1-alpine
+        command: ["sh", "-c", "echo $HOSTNAME > /usr/share/nginx/html/index.html && exec nginx -g 'daemon off;'"]
+        ports:
+        - containerPort: 80

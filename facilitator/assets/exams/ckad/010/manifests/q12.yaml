@@ -1,0 +1,13 @@
+# Generated from scripts/setup/q12_setup.sh - do not edit by hand.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: maple-project-mapleflower-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/Volumes/Data"

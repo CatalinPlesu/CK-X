@@ -1,11 +1,9 @@
 #!/bin/bash
-
-# Fail loudly: a partially applied setup must never report success.
+# Question 4: local chart repository on :6000 plus the four releases
+# (three deployed, one stuck in pending-install).
 set -e
-
-# Setup for Question 4: local Helm chart repository on localhost:6000 plus
-# four releases in birch (three deployed, one stuck in pending-install)
-
+mkdir -p /course
+pkill -f "http.server 6000" > /dev/null 2>&1 || true
 BASE=/course/4
 
 # Purge any state a previous exam run may have left behind: the whole build
@@ -216,6 +214,3 @@ for i in $(seq 1 10); do
 done
 helm -n $NS ls --pending 2> /dev/null | grep -q internal-issue-report-daniel \
     || echo "Warning: release internal-issue-report-daniel is not stuck in pending-install"
-
-echo "Setup complete for Question 4: Helm repo 'examcharts' on localhost:6000 and releases ready in namespace 'birch'"
-exit 0

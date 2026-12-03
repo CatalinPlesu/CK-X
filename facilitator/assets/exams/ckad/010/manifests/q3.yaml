@@ -1,0 +1,226 @@
+# Generated from scripts/setup/q3_setup.sh - do not edit by hand.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 0509649b
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 1428721e
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 1428721f
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 4c09
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 4c35
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 4fe4
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: afd79200c56a
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: b667
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fdb2
+  namespace: oak
+  labels:
+    type: worker
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 0509649a
+  namespace: oak
+  labels:
+    type: runner
+    type_old: messenger
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 86cda
+  namespace: oak
+  labels:
+    type: runner
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: a004a
+  namespace: oak
+  labels:
+    type: runner
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: a94128196
+  namespace: oak
+  labels:
+    type: runner
+    type_old: messenger
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 43b9a
+  namespace: oak
+  labels:
+    type: test
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 5555a
+  namespace: oak
+  labels:
+    type: messenger
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: 8d1c
+  namespace: oak
+  labels:
+    type: messenger
+spec:
+  containers:
+  - name: con
+    image: python:3-alpine
+    imagePullPolicy: IfNotPresent
+    command: ["sh", "-c", "sleep 2d"]

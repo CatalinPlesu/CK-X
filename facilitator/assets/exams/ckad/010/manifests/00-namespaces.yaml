@@ -1,0 +1,111 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aspen
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: birch
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cedar
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cedar-limited
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cherry
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: elm
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fir
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: maple
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oak
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pine
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pine-project1
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pine-project2
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tea-one
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tea-two
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: walnut
+  labels:
+    ckx.io/exam: ckad-010
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: willow
+  labels:
+    ckx.io/exam: ckad-010
