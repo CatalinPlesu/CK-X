@@ -65,6 +65,10 @@ RUN echo "root::0:0:root:/root:/bin/bash" > /etc/passwd
 
 # Create a new user 'candidate' with Docker permissions
 RUN useradd -m candidate
+# useradd leaves the account locked ('!' in /etc/shadow), which makes sshd
+# reject the passwordless login the exam terminal relies on. Unlock it so
+# the empty password works out of the box.
+RUN passwd -d candidate
 
 #disable password login for candidate user
 RUN echo "candidate::0:0:candidate:/home/candidate:/bin/bash" > /etc/passwd
