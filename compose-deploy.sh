@@ -39,6 +39,7 @@ CLOCK="${YELLOW}⏱${NC}"
 
 # Define variables
 SCRIPT_START_TIME=$(date +%s)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ===============================================================================
 # UTILITY FUNCTIONS
@@ -112,6 +113,26 @@ print_header "DEPLOYMENT STARTED"
 print_info "Starting deployment process for CKAD Simulator with Docker Compose"
 
 # ===============================================================================
+# PREREQUISITES: SHARED MINIKUBE CLUSTER
+# ===============================================================================
+
+print_header "PREREQUISITES"
+
+if ! command -v minikube >/dev/null 2>&1; then
+  print_error "minikube is not installed"
+  exit 1
+fi
+
+if ! minikube status >/dev/null 2>&1; then
+  print_error "minikube is not running. Start it with: minikube start"
+  exit 1
+fi
+
+print_progress "Generating kubeconfig for the running minikube cluster..."
+"${SCRIPT_DIR}/scripts/setup-minikube-kubeconfig.sh"
+print_success "Kubeconfig ready at .kube/minikube-kubeconfig"
+
+# ===============================================================================
 # DOCKER IMAGE BUILDING
 # ===============================================================================
 
@@ -168,22 +189,16 @@ else
   print_warning "Jump host service may not be running properly"
 fi
 
-# Check if the Kubernetes cluster service is running
-if docker compose ps k8s-api-server | grep "Up"; then
-  print_success "Kubernetes cluster is running"
-  
-  # Wait for the KIND cluster to be fully ready
-  print_progress "${CLOCK} Waiting for Kubernetes cluster to be fully initialized..."
-  sleep 30
-  
-  # Check if cluster is accessible
-  if docker compose exec k8s-api-server kind get clusters | grep "kind-cluster"; then
-    print_success "KIND cluster is operational and accessible"
+# Check that the jumphost can reach the shared minikube cluster
+if docker compose ps jumphost | grep "Up"; then
+  print_progress "${CLOCK} Verifying connectivity from the jumphost to minikube..."
+  if docker compose exec -T -e KUBECONFIG=/home/candidate/.kube/kubeconfig jumphost kubectl get nodes >/dev/null 2>&1; then
+    print_success "Jumphost is connected to the shared minikube cluster"
   else
-    print_warning "KIND cluster may still be initializing"
+    print_warning "Jumphost cannot reach minikube. Re-run ./scripts/setup-minikube-kubeconfig.sh and restart the stack."
   fi
 else
-  print_warning "Kubernetes cluster may not be running properly"
+  print_warning "Jumphost may not be running properly"
 fi
 
 # ===============================================================================
@@ -195,7 +210,8 @@ TOTAL_TIME=$(elapsed_time)
 print_header 'DEPLOYMENT SUMMARY'
 echo -e "${STAR} ${GREEN}Deployment completed successfully!${NC}"
 echo -e "${INFO} ${CYAN}Environment:${NC}           CKAD Simulator (Docker Compose)"
-echo -e "${INFO} ${CYAN}Services deployed:${NC}     5 (remote-desktop, webapp, nginx, jumphost, k8s-api-server)"
+echo -e "${INFO} ${CYAN}Services deployed:${NC}     7 (remote-desktop, webapp, nginx, jumphost, remote-terminal, redis, facilitator)"
+echo -e "${INFO} ${CYAN}Kubernetes backend:${NC}     shared minikube cluster"
 echo -e "${INFO} ${CYAN}Total elapsed time:${NC}    ${YELLOW}${TOTAL_TIME}${NC}"
 
 echo -e "\n${STAR} ${GREEN}Your CKAD simulator is ready to use!${NC} ${STAR}\n"
@@ -216,7 +232,13 @@ echo -e "${CYAN}The following services are available:${NC}"
 echo -e "\n${STAR} ${GREEN}Access Simulator here:${NC} ${BOLD}http://${HOST_IP}:30080${NC}"
 
 #open browser on host machine
-open http://${HOST_IP}:30080
+if command -v open >/dev/null 2>&1; then
+  open "http://${HOST_IP}:30080"
+elif command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "http://${HOST_IP}:30080" >/dev/null 2>&1 || true
+else
+  print_info "Open http://${HOST_IP}:30080 in your browser"
+fi
 echo -e "${INFO} ${GRAY}Note: All other services (VNC, jumphost, K8s) are only accessible internally through the web application.${NC}"
 
 # ===============================================================================

@@ -36,6 +36,11 @@ irm  https://raw.githubusercontent.com/sailor-sh/CK-X/master/scripts/install.ps1
 ### Manual Installation
 For detailed installation instructions, please refer to our [Deployment Guide](scripts/COMPOSE-DEPLOY.md).
 
+### Running against your own minikube
+
+This checkout is configured to use an existing minikube cluster instead of the bundled k3d cluster.
+See [Running CK-X against an existing minikube cluster](docs/minikube-backend.md).
+
 ## Community & Support
 
 - Join our [Discord Community](https://discord.gg/6FPQMXNgG9) for discussions and support

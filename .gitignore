@@ -16,6 +16,9 @@ yarn.lock
 .docker/
 docker-compose.override.yml
 
+# Host-generated minikube kubeconfig (contains client credentials)
+.kube/
+
 # Kubernetes secrets (in production, consider using sealed secrets or other secure methods)
 # k8s/secrets/
 
