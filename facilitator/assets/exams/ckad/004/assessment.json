@@ -1,0 +1,615 @@
+{
+ "questions": [
+  {
+   "id": "1",
+   "namespace": "forge",
+   "machineHostname": "ckad9999",
+   "question": "In `/opt/course/1` there is a Go source file `main.go`, its module file `go.mod`, and an incomplete `Dockerfile`.\nComplete the Dockerfile so that it:\n- builds the binary in a builder stage (base `golang:1.21`, copying BOTH main.go and go.mod)\n- uses a minimal runtime stage based on `alpine:3.19`\n- runs as a dedicated non-root user (a `USER` directive)\n\nThen build the image as `localhost:5000/forge-server:v1`, push it to the local registry, and create a Deployment `forge-app` in the `forge` namespace with 2 replicas using that image.\n\nTip: the registry is already running on localhost:5000.\nBuild and push from `/opt/course/1` - `docker build -t localhost:5000/forge-server:v1 .` then `docker push`.\nCreate the non-root user in the runtime stage with adduser, and switch to it with USER.",
+   "concepts": [
+    "docker",
+    "multi-stage-builds",
+    "non-root",
+    "registry",
+    "deployments"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Dockerfile is a multi-stage build (at least 2 FROM stages)",
+     "verificationScriptFile": "q1_s1_validate_dockerfile_multistage.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Dockerfile sets a non-root USER directive",
+     "verificationScriptFile": "q1_s2_validate_dockerfile_user.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Image forge-server:v1 is present in the local registry",
+     "verificationScriptFile": "q1_s3_validate_registry_tag.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Deployment forge-app uses localhost:5000/forge-server:v1 with 2 replicas",
+     "verificationScriptFile": "q1_s4_validate_deployment.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "5",
+     "description": "At least one forge-app pod is ready",
+     "verificationScriptFile": "q1_s5_validate_pods_running.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "namespace": "anvil",
+   "machineHostname": "ckad9999",
+   "question": "The `anvil` namespace runs `api-app` (labeled `app=api`) behind the Service `api-svc`, plus a test client pod `net-client` (labeled `app=client`).\nLock the namespace down:\n1. Create a default-deny NetworkPolicy (any name) that blocks ALL ingress traffic to every pod in the namespace.\n2. Create a second NetworkPolicy that allows ingress ONLY from pods labeled `app=client` to pods labeled `app=api` on port 80.\n\nTip: the default-deny policy needs an empty `podSelector: {}`, `policyTypes: [\"Ingress\"]`, and NO ingress rules - it is a separate policy from the allow.\nProve it: `kubectl exec net-client -n anvil -- wget -q -T 5 -O /dev/null http://api-svc`",
+   "concepts": [
+    "network-policy",
+    "default-deny",
+    "ingress-rules"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "A default-deny-all ingress NetworkPolicy exists in anvil",
+     "verificationScriptFile": "q2_s1_validate_default_deny.sh",
+     "expectedOutput": "0",
+     "weightage": "3"
+    },
+    {
+     "id": "2",
+     "description": "An allow policy permits ingress from app=client to app=api on port 80",
+     "verificationScriptFile": "q2_s2_validate_allow_policy.sh",
+     "expectedOutput": "0",
+     "weightage": "3"
+    },
+    {
+     "id": "3",
+     "description": "net-client can still reach api-svc (end-to-end)",
+     "verificationScriptFile": "q2_s3_validate_functional.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "namespace": "smelt",
+   "machineHostname": "ckad9999",
+   "question": "The Dockerfile in `/opt/course/3` is bad: single stage, ~800MB of Go toolchain baked into the image, and everything runs as root.\nRewrite it so that:\n- it is a multi-stage build (builder stage on `golang:1.21`, copying both main.go and go.mod)\n- the final stage is based on `alpine:3.19` and contains no build tooling\n- it runs as a non-root user\n\nThen build it as `localhost:5000/forge-cli:v1` and push it to the local registry.\n\nTip: the app prints `forge-cli operational` and exits - test with `docker run --rm localhost:5000/forge-cli:v1`.\nCheck the user with `docker run --rm --entrypoint id localhost:5000/forge-cli:v1`.",
+   "concepts": [
+    "docker",
+    "multi-stage-builds",
+    "image-size",
+    "non-root"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Dockerfile is now a multi-stage build (at least 2 FROM stages)",
+     "verificationScriptFile": "q3_s1_validate_multistage.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Final stage is based on alpine",
+     "verificationScriptFile": "q3_s2_validate_final_stage.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Dockerfile sets a non-root USER directive",
+     "verificationScriptFile": "q3_s3_validate_user.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "Image forge-cli:v1 is present in the local registry",
+     "verificationScriptFile": "q3_s4_validate_registry_tag.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "5",
+     "description": "Image runs as non-root and prints the forge-cli banner",
+     "verificationScriptFile": "q3_s5_validate_functional.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "namespace": "quench",
+   "machineHostname": "ckad9999",
+   "question": "The pod `quench-agent` in the `quench` namespace is stuck in a crash loop.\nFind the root cause from its logs and fix it. The pod must end up Running, Ready, with zero restarts - a corrected pod replacing the broken one.\n\nTip: `kubectl logs quench-agent -n quench --previous` shows why the last container died.\nPod specs are mostly immutable - fix the manifest, delete the pod, and re-apply it.\n`kubectl get pod quench-agent -n quench -o yaml` gives you the current manifest to correct.",
+   "concepts": [
+    "debugging",
+    "crashloopbackoff",
+    "logs"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod quench-agent exists in the quench namespace",
+     "verificationScriptFile": "q4_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "2",
+     "description": "Pod quench-agent is in the Running phase",
+     "verificationScriptFile": "q4_s2_validate_pod_running.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Pod quench-agent is Ready",
+     "verificationScriptFile": "q4_s3_validate_pod_ready.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Pod quench-agent has zero restarts (the fix actually landed)",
+     "verificationScriptFile": "q4_s4_validate_no_restarts.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "namespace": "temper",
+   "machineHostname": "ckad9999",
+   "question": "In `/opt/course/5` there is a file `app.properties`.\nCreate a `kustomization.yaml` in that directory that:\n- generates a ConfigMap named `forge-config` from the app.properties file\n- generates a Secret named `forge-secret` with literals `password=forgepass` and `token=forgetok`\n\nApply it to the `temper` namespace with `kubectl apply -k /opt/course/5`.\n\nTip: configMapGenerator and secretGenerator append a hash suffix to the names (`forge-config-<hash>`) - that is expected kustomize behavior.\nSet `namespace: temper` in the kustomization so the objects land in the right place.",
+   "concepts": [
+    "kustomize",
+    "configMapGenerator",
+    "secretGenerator"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "A generated ConfigMap forge-config-<hash> exists in temper",
+     "verificationScriptFile": "q5_s1_validate_configmap_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "The generated ConfigMap contains mode=pro",
+     "verificationScriptFile": "q5_s2_validate_configmap_content.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "A generated Secret forge-secret-<hash> exists in temper",
+     "verificationScriptFile": "q5_s3_validate_secret_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "The generated Secret decodes password=forgepass",
+     "verificationScriptFile": "q5_s4_validate_secret_content.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "namespace": "kiln",
+   "machineHostname": "ckad9999",
+   "question": "In `/opt/course/6` there is a Go program that prints the environment variable `APP_VERSION`, its module file `go.mod`, and an incomplete Dockerfile.\nComplete the Dockerfile so that:\n- the build happens in a builder stage (`golang:1.21`, copying main.go and go.mod), final stage `alpine:3.19`\n- it declares `ARG APP_VERSION=v1.7` and bakes it into the image as `ENV APP_VERSION`\n- it runs as a non-root user\n\nBuild it as `localhost:5000/forge-report:v1.7`, push it, then create a Job named `version-check` in the `kiln` namespace that runs the image once.\n\nTip: `kubectl create job version-check -n kiln --image=localhost:5000/forge-report:v1.7`.\nWait for it: `kubectl wait --for=condition=complete job/version-check -n kiln`.\nThe Job's logs must contain `APP_VERSION=v1.7`.",
+   "concepts": [
+    "docker",
+    "build-args",
+    "env",
+    "jobs",
+    "registry"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Dockerfile declares ARG APP_VERSION and ENV APP_VERSION",
+     "verificationScriptFile": "q6_s1_validate_arg_env.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "2",
+     "description": "The Go build happens only in the builder stage",
+     "verificationScriptFile": "q6_s2_validate_build_stage.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Image forge-report:v1.7 is present in the local registry",
+     "verificationScriptFile": "q6_s3_validate_registry_tag.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "Job version-check completed successfully in kiln",
+     "verificationScriptFile": "q6_s4_validate_job_done.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "5",
+     "description": "The Job logs contain APP_VERSION=v1.7",
+     "verificationScriptFile": "q6_s5_validate_job_logs.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "namespace": "bellows",
+   "machineHostname": "ckad9999",
+   "question": "The pod `bellows-app` in the `bellows` namespace runs an image with NO shell - `kubectl exec` fails.\nUse `kubectl debug` to attach an ephemeral `busybox` container and run `nslookup kubernetes.default.svc.cluster.local` from inside the pod's network namespace.\nSave the full nslookup output to `/opt/course/7/dns.txt` (on the jumphost, not in the pod).\n\nTip: `kubectl debug bellows-app -n bellows --image=busybox -- nslookup kubernetes.default.svc.cluster.local`\nruns the lookup inside the ephemeral container, but its output goes to the EPHEMERAL CONTAINER'S LOGS, not your terminal.\nCapture it with `kubectl logs bellows-app -n bellows -c <ephemeral-container-name> > /opt/course/7/dns.txt`.\nA plain `>` on the kubectl debug line only captures kubectl's own messages - that is the trap.",
+   "concepts": [
+    "debugging",
+    "ephemeral-containers",
+    "dns"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "An ephemeral container was attached to bellows-app",
+     "verificationScriptFile": "q7_s1_validate_ephemeral.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Output file /opt/course/7/dns.txt exists and is not empty",
+     "verificationScriptFile": "q7_s2_validate_output_file.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "The file contains the kubernetes.default.svc lookup",
+     "verificationScriptFile": "q7_s3_validate_output_content.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "The file contains a DNS answer (Address line)",
+     "verificationScriptFile": "q7_s4_validate_dns_answer.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "namespace": "ember",
+   "machineHostname": "ckad9999",
+   "question": "`/opt/course/8/base` holds a working kustomize base (deployment `ember-app`, image nginx:1.24, 2 replicas). `/opt/course/8/prod` is an unfinished overlay.\nFinish the prod overlay ONLY (do not edit the base) so that applying it produces, in the `ember` namespace:\n- image updated to `nginx:1.27` (kustomize `images` transformer)\n- 4 replicas\n- every object labeled `tier=web`\n\nApply with `kubectl apply -k /opt/course/8/prod`.\n\nTip: `kubectl kustomize /opt/course/8/prod` renders the merged result without touching the cluster - grep it for the image and replicas first.\nThe overlay needs `namespace: ember` (the base has no namespace).",
+   "concepts": [
+    "kustomize",
+    "overlays",
+    "images-transformer",
+    "commonLabels"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment ember-app exists in the ember namespace",
+     "verificationScriptFile": "q8_s1_validate_deployment_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "2",
+     "description": "The applied image is nginx:1.27",
+     "verificationScriptFile": "q8_s2_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "The overlay scaled the deployment to 4 replicas",
+     "verificationScriptFile": "q8_s3_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Every applied object carries the tier=web label",
+     "verificationScriptFile": "q8_s4_validate_labels.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "5",
+     "description": "The prod overlay uses a kustomize images transformer",
+     "verificationScriptFile": "q8_s5_validate_overlay_file.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "namespace": "ingot",
+   "machineHostname": "ckad9999",
+   "question": "Create a pod named `guard-pod` in the `ingot` namespace with image `busybox:1.36` running `sleep 3600`, with a COMPLETE security configuration:\n- pod-level: `runAsUser: 10000` and `runAsNonRoot: true`\n- container-level: `allowPrivilegeEscalation: false`\n- container-level: `seccompProfile` with type `RuntimeDefault`\n- container-level: capabilities - drop `ALL`, add `NET_BIND_SERVICE`\n\nTip: write the whole manifest before applying. Fields split across two levels: runAsUser/runAsNonRoot live under pod `securityContext`, the rest under the container's `securityContext`.",
+   "concepts": [
+    "security-context",
+    "seccomp",
+    "capabilities",
+    "non-root"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod guard-pod exists and is Running",
+     "verificationScriptFile": "q9_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "2",
+     "description": "Pod runs as uid 10000 with runAsNonRoot true",
+     "verificationScriptFile": "q9_s2_validate_nonroot.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Container sets allowPrivilegeEscalation: false",
+     "verificationScriptFile": "q9_s3_validate_no_escalation.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Container sets seccompProfile type RuntimeDefault",
+     "verificationScriptFile": "q9_s4_validate_seccomp.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "5",
+     "description": "Capabilities drop ALL",
+     "verificationScriptFile": "q9_s5_validate_capabilities.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "namespace": "foundry",
+   "machineHostname": "ckad9999",
+   "question": "A Deployment `ledger-api` (2 replicas, labeled `app=ledger-api`) already exists in `foundry`.\n1. Create a headless Service named `ledger-headless` in `foundry` selecting `app=ledger-api` on port 80 - with `clusterIP: None` and the port NAMED `http`.\n2. Create a Pod named `dns-test` using `busybox:1.36`, and run `nslookup -type=SRV _http._tcp.ledger-headless.foundry.svc.cluster.local` from inside it, saving the output to `/opt/course/10/srv.txt`.\n\nTip: SRV records only exist when the service port has a name - that is why the port must be called `http`.\nRun the lookup with `kubectl exec dns-test -n foundry -- nslookup -type=SRV ... > /opt/course/10/srv.txt` so the redirect captures the pod's output on the jumphost.",
+   "concepts": [
+    "headless-service",
+    "dns",
+    "srv-records"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Headless Service ledger-headless exists with clusterIP None",
+     "verificationScriptFile": "q10_s1_validate_headless.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "The Service selects app=ledger-api",
+     "verificationScriptFile": "q10_s2_validate_selector.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "SRV lookup output /opt/course/10/srv.txt exists and is not empty",
+     "verificationScriptFile": "q10_s3_validate_output_file.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "The output references ledger-headless",
+     "verificationScriptFile": "q10_s4_validate_output_content.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "5",
+     "description": "The output contains the SRV answer (_http._tcp record)",
+     "verificationScriptFile": "q10_s5_validate_srv_answer.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "namespace": "crucible",
+   "machineHostname": "ckad9999",
+   "question": "`/opt/course/11` contains three manifests (deployment, service, configmap) with no kustomization - and none of them declare a namespace.\nCreate a `kustomization.yaml` there that:\n- lists all three files as resources\n- sets the namespace to `crucible`\n- adds the label `app: crucible-app` to every resource (commonLabels)\n\nApply with `kubectl apply -k /opt/course/11`.\n\nTip: look at the service selector before you start - it already selects `app: crucible-app`, but the deployment does not have that label yet. commonLabels is what makes them match; after a correct apply, `kubectl get endpoints crucible-svc -n crucible` shows addresses.",
+   "concepts": [
+    "kustomize",
+    "namespace-transformer",
+    "commonLabels",
+    "services"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment crucible-app was applied into the crucible namespace",
+     "verificationScriptFile": "q11_s1_validate_deployment_ns.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Service crucible-svc has endpoints (commonLabels made selectors match)",
+     "verificationScriptFile": "q11_s2_validate_endpoints.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "ConfigMap crucible-config was applied into the crucible namespace",
+     "verificationScriptFile": "q11_s3_validate_configmap_ns.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "The deployment pod template carries the commonLabels app=crucible-app",
+     "verificationScriptFile": "q11_s4_validate_labels.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "namespace": "tuyere",
+   "machineHostname": "ckad9999",
+   "question": "The Deployment `tuyere-web` (2 replicas, `tuyere` namespace) never becomes ready: pods stay 0/1.\nDiagnose why and fix it. The end state must be 2 ready replicas, with the readiness probe checking port 80 on path `/`.\n\nTip: `kubectl describe pod -n tuyere -l app=tuyere-web` shows the failing probe in Events.\nFix the Deployment (not the pods) - the rollout replaces them for you.\n`kubectl rollout status deployment/tuyere-web -n tuyere` confirms the fix.",
+   "concepts": [
+    "debugging",
+    "readiness-probes",
+    "rollouts"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment tuyere-web has 2 ready replicas",
+     "verificationScriptFile": "q12_s1_validate_ready.sh",
+     "expectedOutput": "0",
+     "weightage": "3"
+    },
+    {
+     "id": "2",
+     "description": "The readiness probe now targets port 80",
+     "verificationScriptFile": "q12_s2_validate_probe_port.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "The probe still checks the / path",
+     "verificationScriptFile": "q12_s3_validate_probe_path.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "namespace": "billet",
+   "machineHostname": "ckad9999",
+   "question": "In the `billet` namespace, create:\n1. a ServiceAccount named `billet-sa`\n2. a pod named `billet-pod` (image `busybox:1.36`, command `sleep 3600`) that uses that ServiceAccount and mounts ONE projected volume at `/var/run/secrets/tokens` containing BOTH:\n   - a `serviceAccountToken` with `audience: billet-aud`, `expirationSeconds: 3600`, saved as `token`\n   - the ConfigMap `billet-cfg` (already there), with its key `cfg.txt` saved as `cfg.txt`\n\nTip: both sources go under the same `projected.sources` list.\nThe `audience` field is the point of the exercise - a plain token mount is not enough.",
+   "concepts": [
+    "projected-volumes",
+    "serviceaccount-token",
+    "audience"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod billet-pod exists and is Running",
+     "verificationScriptFile": "q13_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "2",
+     "description": "The pod uses the ServiceAccount billet-sa",
+     "verificationScriptFile": "q13_s2_validate_serviceaccount.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "A projected volume mounts a serviceAccountToken with audience billet-aud",
+     "verificationScriptFile": "q13_s3_validate_token_audience.sh",
+     "expectedOutput": "0",
+     "weightage": "3"
+    },
+    {
+     "id": "4",
+     "description": "The same projected volume also mounts the billet-cfg configMap",
+     "verificationScriptFile": "q13_s4_validate_configmap_projection.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "namespace": "wrought",
+   "machineHostname": "ckad9999",
+   "question": "A Helm release `forge-web` exists in the `wrought` namespace and is currently at revision 2, running 2 replicas. Its chart is on the jumphost at `/tmp/forge-chart`.\n1. Upgrade the release to 3 replicas (this becomes revision 3).\n2. Then roll BACK to revision 2 using `helm rollback`.\n\nThe end state: 2 replicas, and a history that shows both the upgrade and the rollback.\n\nTip: `helm upgrade forge-web /tmp/forge-chart -n wrought --reuse-values --set replicaCount=3`.\nThen `helm rollback forge-web 2 -n wrought`.\nVerify with `helm history forge-web -n wrought` - `kubectl scale` cannot leave this trail.",
+   "concepts": [
+    "helm",
+    "upgrade",
+    "rollback",
+    "revisions"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Helm release forge-web exists in the wrought namespace",
+     "verificationScriptFile": "q14_s1_validate_release_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "2",
+     "description": "The deployment is back at 2 replicas",
+     "verificationScriptFile": "q14_s2_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "The release history records at least 4 revisions (upgrade + rollback)",
+     "verificationScriptFile": "q14_s3_validate_history.sh",
+     "expectedOutput": "0",
+     "weightage": "3"
+    },
+    {
+     "id": "4",
+     "description": "The deployed revision is a rollback to revision 2",
+     "verificationScriptFile": "q14_s4_validate_rollback.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  }
+ ]
+}

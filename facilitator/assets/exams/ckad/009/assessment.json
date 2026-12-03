@@ -1,0 +1,722 @@
+{
+ "questions": [
+  {
+   "id": "1",
+   "namespace": "default",
+   "machineHostname": "ckad9999",
+   "question": "Save the list of all Namespaces in the cluster to `/course/1/namespaces`. Extra columns like STATUS or AGE are fine.",
+   "concepts": [
+    "namespaces",
+    "kubectl"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "File /course/1/namespaces contains all namespaces",
+     "verificationScriptFile": "q1_s1_validate_namespaces_file.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "namespace": "neptune",
+   "machineHostname": "ckad9999",
+   "question": "Team Neptune needs 3 Pods of image `httpd:2-alpine`, create a Deployment named `neptune-10ab` for this.\nThe containers should be named `neptune-pod-10ab`. Each container should have a memory request of `20Mi` and a memory limit of `50Mi`.\n\nTeam Neptune has its own ServiceAccount `neptune-sa-v2` under which the Pods should run.\nThe Deployment should be in Namespace `neptune`.",
+   "concepts": [
+    "requests-and-limits",
+    "serviceaccount",
+    "deployments"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment has 3 replicas",
+     "verificationScriptFile": "q2_s1_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Deployment has 3 ready replicas",
+     "verificationScriptFile": "q2_s2_validate_ready_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Deployment has single container",
+     "verificationScriptFile": "q2_s3_validate_single_container.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Container has correct name",
+     "verificationScriptFile": "q2_s4_validate_container_name.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "Container has correct image",
+     "verificationScriptFile": "q2_s5_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "6",
+     "description": "Container has correct resource limits",
+     "verificationScriptFile": "q2_s6_validate_resource_limits.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "7",
+     "description": "Container has correct resource requests",
+     "verificationScriptFile": "q2_s7_validate_resource_requests.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "8",
+     "description": "Template has correct ServiceAccount",
+     "verificationScriptFile": "q2_s8_validate_serviceaccount.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "namespace": "neptune",
+   "machineHostname": "ckad9999",
+   "question": "Create a Job template at `/course/3/job.yaml` in Namespace `neptune`:\n\n- Name `neb-new-job`, container name `neb-new-job-container`\n- Image `busybox:1`, command `sleep 2 && echo done`\n- 3 completions in total, 2 running in parallel\n- Pods are labelled `id: awesome-job`\n\nApply it and check the Job history.",
+   "concepts": [
+    "jobs",
+    "completions",
+    "parallelism"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Job created",
+     "verificationScriptFile": "q3_s1_validate_job_created.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Job has succeeded three times",
+     "verificationScriptFile": "q3_s2_validate_job_succeeded_three.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Job has parallelism of two",
+     "verificationScriptFile": "q3_s3_validate_parallelism.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Job has single container",
+     "verificationScriptFile": "q3_s4_validate_single_container.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "Container has correct name",
+     "verificationScriptFile": "q3_s5_validate_container_name.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "6",
+     "description": "Container has correct image",
+     "verificationScriptFile": "q3_s6_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "namespace": "venus",
+   "machineHostname": "ckad9999",
+   "question": "In Namespace `venus` two versions of a web app run as Deployments `web-blue` and `web-green`.\nService `web-svc` points to both Deployments right now.\n\n- Update the image of Deployment `web-green` from `nginx:1.30-alpine` to `nginx:1.31-alpine`\n- In blue-green deployment fashion, update the Service to point to the `web-blue` Deployment of the web apps",
+   "concepts": [
+    "blue-green-deployment",
+    "services",
+    "labels-and-selectors"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Service web-svc selector also matches version=blue",
+     "verificationScriptFile": "q4_s1_validate_svc_selector_blue.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Deployment web-green uses image nginx:1.31-alpine",
+     "verificationScriptFile": "q4_s2_validate_web_green_image.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "namespace": "neptune",
+   "machineHostname": "ckad9999",
+   "question": "Team Neptune has its own ServiceAccount named `neptune-sa-v2` in Namespace `neptune`.\nA coworker needs the token from the Secret that belongs to that ServiceAccount.\n\nWrite the base64 decoded token to file `/course/5/token`.",
+   "concepts": [
+    "serviceaccount",
+    "secrets"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "File /course/5/token contains correct token",
+     "verificationScriptFile": "q5_s1_validate_token_file.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "namespace": "mercury",
+   "machineHostname": "ckad9999",
+   "question": "In Namespace `mercury` the team runs Deployment `cassini` with 4 replicas.\nThey want zero-downtime rollouts and a faster cutover. Configure the Deployment's rolling update strategy:\n\n- During a rollout up to 2 additional Pods may be created above the desired replica count\n- No Pod may be unavailable at any time\n\nAfterwards trigger a new rollout by setting the container environment variable `APP_VERSION` to `\"2\"`.",
+   "concepts": [
+    "rolling-update-strategy",
+    "deployments",
+    "maxsurge",
+    "maxunavailable"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment cassini RollingUpdate maxSurge updated",
+     "verificationScriptFile": "q6_s1_validate_maxsurge.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Deployment cassini RollingUpdate maxUnavailable updated",
+     "verificationScriptFile": "q6_s2_validate_maxunavailable.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Deployment cassini container env APP_VERSION updated",
+     "verificationScriptFile": "q6_s3_validate_env_app_version.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "namespace": "neptune",
+   "machineHostname": "ckad9999",
+   "question": "A Pod in Namespace `saturn` belongs to the e-commerce system `my-happy-shop` of Team Neptune.\nThe Pod name is unknown.\n\nFind it and move it to Namespace `neptune`. Recreating is fine.",
+   "concepts": [
+    "pods",
+    "namespaces",
+    "annotations"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod webserver-sat-003 is running in namespace neptune",
+     "verificationScriptFile": "q7_s1_validate_pod_running_neptune.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Pod has label id=webserver-sat-003",
+     "verificationScriptFile": "q7_s2_validate_pod_label.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Pod has exactly 1 container",
+     "verificationScriptFile": "q7_s3_validate_single_container.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Container is named webserver-sat",
+     "verificationScriptFile": "q7_s4_validate_container_name.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "Container uses image nginx:1-alpine",
+     "verificationScriptFile": "q7_s5_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "6",
+     "description": "Old pod webserver-sat-003 in namespace saturn has been removed",
+     "verificationScriptFile": "q7_s6_validate_saturn_pod_removed.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "namespace": "ceres",
+   "machineHostname": "ckad9999",
+   "question": "Deployment `slow-starter` in Namespace `ceres` has a container that needs about 10 seconds to start.\nAdd a probe to the Deployment that:\n\n- Checks the container is reachable via HTTP GET on `/` port `80`\n- Waits 10 seconds before the first check is run\n- Only runs during the start of the container, not continuously",
+   "concepts": [
+    "startup-probes",
+    "deployments"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Container has correct startupProbe with HTTP call",
+     "verificationScriptFile": "q8_s1_validate_startup_probe_http.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "startupProbe initialDelaySeconds is 10",
+     "verificationScriptFile": "q8_s2_validate_initial_delay.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Deployment slow-starter has 1 ready Pod",
+     "verificationScriptFile": "q8_s3_validate_ready_pod.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "namespace": "pluto",
+   "machineHostname": "ckad9999",
+   "question": "In Namespace `pluto` runs a single Pod `holy-api`.\nThe Pod template is at `/course/9/holy-api-pod.yaml`:\n\n- Convert the Pod into Deployment `holy-api` with 3 replicas\n- Add Container SecurityContext: `allowPrivilegeEscalation: false`, `privileged: false`\n- Save the Deployment YAML at `/course/9/holy-api-deployment.yaml`\n- Delete the original Pod once it's running",
+   "concepts": [
+    "pod-to-deployment",
+    "security-context",
+    "deployments"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment exists",
+     "verificationScriptFile": "q9_s1_validate_deployment_exists.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Deployment has 3 replicas",
+     "verificationScriptFile": "q9_s2_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Deployment has 3 ready replicas",
+     "verificationScriptFile": "q9_s3_validate_ready_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Deployment has single container",
+     "verificationScriptFile": "q9_s4_validate_single_container.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "Container has correct name",
+     "verificationScriptFile": "q9_s5_validate_container_name.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "6",
+     "description": "Container has correct image",
+     "verificationScriptFile": "q9_s6_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "7",
+     "description": "Deployment defines correct SecurityContext",
+     "verificationScriptFile": "q9_s7_validate_security_context.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "8",
+     "description": "Deployment template has same label as pod",
+     "verificationScriptFile": "q9_s8_validate_template_label.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "9",
+     "description": "File /course/9/holy-api-deployment.yaml exists",
+     "verificationScriptFile": "q9_s9_validate_deployment_yaml_file.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "10",
+     "description": "Old Pod has been removed",
+     "verificationScriptFile": "q9_s10_validate_old_pod_removed.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "namespace": "triton",
+   "machineHostname": "ckad9999",
+   "question": "Pod `mystery-pod` in Namespace `triton` keeps crashing. Investigate it:\n\n- Write the error logs from the crashed container into `/course/10/error.log`\n- Use `kubectl debug` to add an ephemeral container to the Pod\n  - Image: `bash:5`\n  - Name: `debugger`\n  - Command: `sleep 30d` to keep it running",
+   "concepts": [
+    "debug-container",
+    "kubectl-logs"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "File /course/10/error.log contains correct error logs",
+     "verificationScriptFile": "q10_s1_validate_error_log.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Pod mystery-pod has kubectl debug container",
+     "verificationScriptFile": "q10_s2_validate_debug_container.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "namespace": "default",
+   "machineHostname": "ckad9999",
+   "question": "There are files to build a container image located at `/course/11/image`.\nThe container will run a Golang application which outputs information to stdout. Docker is available on this machine.\n\n- Change the Dockerfile: set ENV variable `SUN_CIPHER_ID` to hardcoded value `5b9c1065-e39d-4a43-a04a-e59bcea3e03f`\n- Build the image, tag it `localhost:5000/sun-cipher:v1` and push it to the local registry\n- Run a container which keeps running detached in the background, named `sun-cipher` using image `localhost:5000/sun-cipher:v1`\n- Write the logs your container `sun-cipher` produces into `/course/11/logs`\n- Load the container image from `/course/11/container.tar.gz` into the local image store",
+   "concepts": [
+    "docker",
+    "container-images",
+    "registry"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Dockerfile has been adjusted",
+     "verificationScriptFile": "q11_s1_validate_dockerfile_env.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Docker image built with tag",
+     "verificationScriptFile": "q11_s2_validate_image_built.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Docker image pushed to registry with tag",
+     "verificationScriptFile": "q11_s3_validate_image_pushed.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Docker container sun-cipher is running",
+     "verificationScriptFile": "q11_s4_validate_container_running.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "File /course/11/logs contains the UUID from container logs",
+     "verificationScriptFile": "q11_s5_validate_logs_uuid.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "6",
+     "description": "Image sun-static:v1 loaded from archive",
+     "verificationScriptFile": "q11_s6_validate_image_loaded.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "namespace": "titan",
+   "machineHostname": "ckad9999",
+   "question": "In Namespace `titan` there are two Deployments `app1` and `app2` with Services.\nThe IngressClass `traefik` exists in the cluster.\n\nCreate an Ingress `titan-ing` in Namespace `titan`:\n\n- Use and set the existing IngressClass `traefik`\n- Use existing Services without creating new ones\n- Path `/app1` should route to Pods of Deployment `app1` (Service on port `80`)\n- Path `/app2` should route to Pods of Deployment `app2` (Service on port `8080`)",
+   "concepts": [
+    "ingress",
+    "ingressclass",
+    "services"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Ingress titan-ing exists in namespace titan",
+     "verificationScriptFile": "q12_s1_validate_ingress_exists.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Ingress uses IngressClass traefik",
+     "verificationScriptFile": "q12_s2_validate_ingress_class.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Path /app1 routes to service app1 on port 80",
+     "verificationScriptFile": "q12_s3_validate_app1_path.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Path /app2 routes to service app2 on port 8080",
+     "verificationScriptFile": "q12_s4_validate_app2_path.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "namespace": "moon",
+   "machineHostname": "ckad9999",
+   "question": "Team Moonpie needs more storage. Create a new StorageClass `moon-retain`:\n\n- provisioner: `moon-retainer`\n- reclaimPolicy: `Retain`\n\nThen in Namespace `moon` create a PersistentVolumeClaim `moon-pvc-126` that uses it:\n\n- `storageClassName: moon-retain`\n- accessModes: `ReadWriteOnce`\n- storage request: `3Gi`\n\nThe provisioner `moon-retainer` will be created by another team, so the PVC will stay Pending.\nWrite the event message explaining why into `/course/13/pvc-126-reason`.",
+   "concepts": [
+    "storageclass",
+    "persistentvolumeclaim"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "StorageClass exists",
+     "verificationScriptFile": "q13_s1_validate_sc_exists.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "StorageClass correctly defined",
+     "verificationScriptFile": "q13_s2_validate_sc_defined.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "PersistentVolumeClaim exists",
+     "verificationScriptFile": "q13_s3_validate_pvc_exists.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "PersistentVolumeClaim correctly defined",
+     "verificationScriptFile": "q13_s4_validate_pvc_defined.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "PersistentVolumeClaim status Pending",
+     "verificationScriptFile": "q13_s5_validate_pvc_pending.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "6",
+     "description": "File /course/13/pvc-126-reason valid",
+     "verificationScriptFile": "q13_s6_validate_reason_file.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "namespace": "jupiter",
+   "machineHostname": "ckad9999",
+   "question": "In Namespace `jupiter` you'll find an apache Deployment (with one replica) named `jupiter-crew-deploy` and a ClusterIP Service called `jupiter-crew-svc` which exposes it.\nChange this service to a NodePort one to make it available on all nodes on port `30100`.\n\nTest this on a node of the cluster: curl the node's internal IP on port `30100`.",
+   "concepts": [
+    "service",
+    "nodeport"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Service is of type NodePort",
+     "verificationScriptFile": "q14_s1_validate_svc_type_nodeport.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Service NodePort has correct port",
+     "verificationScriptFile": "q14_s2_validate_nodeport.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "namespace": "moon",
+   "machineHostname": "ckad9999",
+   "question": "Deployment `web-moon` in Namespace `moon` mounts a ConfigMap that doesn't exist yet.\n\nCreate ConfigMap `configmap-web-moon-html` containing the content of `/course/15/web-moon.html` under data key `index.html`.\n\nTest with curl that the nginx Pods serve the file.",
+   "concepts": [
+    "configmap",
+    "configmap-volume"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "ConfigMap exists",
+     "verificationScriptFile": "q15_s1_validate_cm_exists.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "ConfigMap correctly defined",
+     "verificationScriptFile": "q15_s2_validate_cm_defined.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Deployment running",
+     "verificationScriptFile": "q15_s3_validate_deployment_running.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "namespace": "titan",
+   "machineHostname": "ckad9999",
+   "question": "Deployment `harvester` in Namespace `titan` runs an app container with a sidecar. Configure:\n\n- The application container should only pull the image if it's not available already on the node\n- The sidecar container should never pull the image\n- Pods should be given up to 60 seconds to shut down gracefully on termination",
+   "concepts": [
+    "image-pull-policy",
+    "sidecar",
+    "pod-termination"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "App container nginx has imagePullPolicy IfNotPresent",
+     "verificationScriptFile": "q16_s1_validate_app_pull_policy.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Sidecar harvester-side has imagePullPolicy Never",
+     "verificationScriptFile": "q16_s2_validate_sidecar_pull_policy.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Pod has terminationGracePeriodSeconds 60",
+     "verificationScriptFile": "q16_s3_validate_termination_grace.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Deployment harvester has 1 ready Pod",
+     "verificationScriptFile": "q16_s4_validate_ready_pod.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "namespace": "mars",
+   "machineHostname": "ckad9999",
+   "question": "The Deployment YAML at `/course/17/test-init-container.yaml` spins up a single nginx Pod serving files from an empty mounted volume.\nAdd an InitContainer to it:\n\n- Name `init-con`, image `busybox:1`\n- Mounts the same volume as the nginx container\n- Writes `check this out!` into `index.html` at the root of that volume\n\nApply the Deployment and test it.",
+   "concepts": [
+    "init-container",
+    "volumes"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment exists and replicas ready",
+     "verificationScriptFile": "q17_s1_validate_deployment_ready.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "2",
+     "description": "Deployment has new initcontainer",
+     "verificationScriptFile": "q17_s2_validate_init_container.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "3",
+     "description": "Initcontainer has correct image",
+     "verificationScriptFile": "q17_s3_validate_init_image.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "4",
+     "description": "Pod responds via http",
+     "verificationScriptFile": "q17_s4_validate_pod_http.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    },
+    {
+     "id": "5",
+     "description": "Pod http response contains correct text",
+     "verificationScriptFile": "q17_s5_validate_http_text.sh",
+     "expectedOutput": "0",
+     "weightage": 1
+    }
+   ]
+  }
+ ]
+}

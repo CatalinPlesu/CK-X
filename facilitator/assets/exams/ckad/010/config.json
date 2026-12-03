@@ -1,0 +1,10 @@
+{
+  "lab": "ckad-010",
+  "workerNodes": 1,
+  "answers": "assets/exams/ckad/010/answers.md",
+  "questions": "assessment.json",
+  "totalMarks": 85,
+  "lowScore": 40,
+  "mediumScore": 60,
+  "highScore": 90
+}

@@ -1,0 +1,849 @@
+{
+  "questions": [
+    {
+      "id": "1",
+      "namespace": "q01",
+      "machineHostname": "ckad9999",
+      "question": "A local Helm chart repository serves charts at http://localhost:8879.\nIn namespace `q01`:\n1. Add the repository under the name `exam`.\n2. Write a values file at `/opt/course/1/blog-values.yaml` that sets `replicaCount: 2` and `service.port: 8080`.\n3. Install chart `webchart` version `0.1.0` from the repository as release `blog` into namespace `q01`, using that values file, plus these command-line overrides:\n   - `image.tag` set to `1.26`\n   - `message` set to the exact string `007` via `--set-string message=007` (a plain `--set message=007` would coerce it to the number 7)\n4. Wait for the rollout to complete.\n\nTip: `helm repo add exam http://localhost:8879`, then `helm search repo exam/webchart` lists the available chart versions.\nThe rendered message ends up in ConfigMap `blog-webchart-msg` - check it with `.data.message`.",
+      "concepts": [
+        "helm",
+        "chart-repository",
+        "values-file",
+        "set-string",
+        "install"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Release blog is deployed at revision 1 from chart webchart-0.1.0",
+          "verificationScriptFile": "q1_s1_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Values file /opt/course/1/blog-values.yaml exists and the release runs with replicaCount 2 and service.port 8080",
+          "verificationScriptFile": "q1_s2_validate_values_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Two replicas are Running on image nginx:1.26",
+          "verificationScriptFile": "q1_s3_validate_override.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "ConfigMap blog-webchart-msg carries the exact string 007 (not the number 7)",
+          "verificationScriptFile": "q1_s4_validate_string_value.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Service blog-webchart serves on port 8080 and both pods are Ready",
+          "verificationScriptFile": "q1_s5_validate_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "namespace": "q02",
+      "machineHostname": "ckad9999",
+      "question": "The release `shop` in namespace `q02` is broken: it was upgraded onto an image tag that can never be pulled, and someone then performed a rollback ONTO that broken revision, so the newest history entry is broken too.\nFind your way back:\n1. Use `helm history shop -n q02` and `helm get values shop -n q02 --revision <N>` to identify the NEWEST revision whose image tag is actually healthy (a tag the cluster can pull and run).\n2. Roll back to that revision with `helm rollback shop <N> -n q02`.\n3. Save ONLY the number of that revision to `/opt/course/2/out/q02-revision.txt`.\nEnd state: the release fully deployed, all pods Ready on the healthy image, and the original history intact (do NOT reinstall the release).\n\nTip: the healthy revision is NOT the newest history entry - compare the image tag of each revision.\nA rollback APPENDS a new revision; it does not rewind the history.\nWatch the DESCRIPTION column of `helm history shop -n q02` after rolling back.",
+      "concepts": [
+        "helm",
+        "rollback",
+        "revisions",
+        "history",
+        "debugging"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Release shop is deployed at revision 5 or later",
+          "verificationScriptFile": "q2_s1_validate_status.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "All pods are Ready on nginx:1.26 and the release values show image.tag 1.26",
+          "verificationScriptFile": "q2_s2_validate_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "History still contains revisions 1 through 4 (the release was not reinstalled)",
+          "verificationScriptFile": "q2_s3_validate_history_intact.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The newest history entry is the deployed rollback with description 'Rollback to 2'",
+          "verificationScriptFile": "q2_s4_validate_description.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "/opt/course/2/out/q02-revision.txt contains exactly the number 2",
+          "verificationScriptFile": "q2_s5_validate_revision_file.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "namespace": "q03",
+      "machineHostname": "ckad9999",
+      "question": "The release `api` in namespace `q03` runs chart `webchart` version 0.1.0 with overrides `replicaCount=2`, `image.tag=1.25` and env var `FEATURE_X=on`.\nUpgrade the release to chart version `0.2.0` WITHOUT losing any of those overrides, and additionally set:\n- `podAnnotations.team=platform`\n- `resources.limits.cpu=200m`\nThe workload must still run image `nginx:1.25` after the upgrade - the 0.2.0 chart defaults `image.tag` to `1.26`, and that default must not slip in.\n\nTip: `helm upgrade api exam/webchart --version 0.2.0 -n q03 --reuse-values --set podAnnotations.team=platform --set resources.limits.cpu=200m` keeps the existing overrides and layers the new values on top.\n`--reset-then-reuse-values`, or re-passing every previous value explicitly, are equally valid - only the end state is graded.\nInspect the result with `helm get values api -n q03`.",
+      "concepts": [
+        "helm",
+        "upgrade",
+        "reuse-values",
+        "resources",
+        "pod-annotations"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Release api is deployed at revision 2 from chart webchart-0.2.0",
+          "verificationScriptFile": "q3_s1_validate_chart.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The kept overrides survive: replicaCount 2, image.tag 1.25 and env FEATURE_X on",
+          "verificationScriptFile": "q3_s2_validate_kept_values.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The new values are present: podAnnotations.team platform and resources.limits.cpu 200m",
+          "verificationScriptFile": "q3_s3_validate_new_values.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Effective cluster state: 2 ready pods on nginx:1.25 with annotation team=platform, cpu limit 200m and env FEATURE_X=on",
+          "verificationScriptFile": "q3_s4_validate_effective.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "namespace": "q04",
+      "machineHostname": "ckad9999",
+      "question": "Build your own chart in `/opt/course/4`:\n1. `cd /opt/course/4` and scaffold a chart with `helm create notes`.\n2. In `notes/Chart.yaml` set `version: 0.3.0` and `appVersion: \"2.0\"`.\n3. In `notes/values.yaml` set `replicaCount: 2`, add `greeting: hello`, and pin `image.tag` to `\"1.25\"`.\n4. Add a template `notes/templates/notes-config.yaml` that creates a ConfigMap named `{{ .Release.Name }}-notes` with a key `greeting` whose value is `{{ .Values.greeting | quote }}`.\n5. Lint the chart, package it into `/opt/course/4/out`, then install the packaged archive as release `notes` in namespace `q04` with `--set greeting=howdy`.\n\nTip: `helm lint /opt/course/4/notes`, then `helm package /opt/course/4/notes -d /opt/course/4/out`.\nInstall from the archive: `helm install notes /opt/course/4/out/notes-0.3.0.tgz -n q04 --set greeting=howdy`.\nKeep the image tag pinned - without it the scaffolded chart falls back to appVersion `2.0` as the tag, and that image does not exist.",
+      "concepts": [
+        "helm",
+        "chart-creation",
+        "lint",
+        "package",
+        "templating"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Package /opt/course/4/out/notes-0.3.0.tgz exists and declares name notes, version 0.3.0, appVersion 2.0",
+          "verificationScriptFile": "q4_s1_validate_package.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "helm lint passes on the packaged archive",
+          "verificationScriptFile": "q4_s2_validate_lint.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "helm template with --set greeting=zzz renders the ConfigMap greeting as zzz (the value is templated, not hard-coded)",
+          "verificationScriptFile": "q4_s3_validate_template.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Release notes is deployed from chart notes-0.3.0 with user value greeting howdy",
+          "verificationScriptFile": "q4_s4_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "ConfigMap notes-notes carries greeting howdy and the deployment has 2 ready replicas",
+          "verificationScriptFile": "q4_s5_validate_cluster.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "namespace": "q05",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/5` there is a `deployment.yaml` (Deployment `web`, container `web`) and a `settings.conf` file. The deployment references a ConfigMap `web-config` via `envFrom` and mounts a Secret `web-secret` at `/etc/web` - neither object exists yet.\nCreate `/opt/course/5/kustomization.yaml` that:\n- sets the namespace to `q05`\n- lists `deployment.yaml` as a resource\n- generates ConfigMap `web-config` from the literals `MODE=prod` and `REGION=eu` AND from the file `settings.conf`\n- generates Secret `web-secret` from the literal `token=abc123`\nKeep the default hash suffixes kustomize appends. Do NOT edit `deployment.yaml` - kustomize must rewrite its references to the generated names automatically. Apply with `kubectl apply -k /opt/course/5`.\n\nTip: the generated names look like `web-config-<hash>` / `web-secret-<hash>` - `kubectl kustomize /opt/course/5` shows the rewritten `envFrom` and volume references before you apply.\nAfter applying, verify on the pod: `printenv MODE` must print `prod` and `cat /etc/web/token` must print `abc123`.",
+      "concepts": [
+        "kustomize",
+        "configMapGenerator",
+        "secretGenerator",
+        "name-references"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "kubectl kustomize /opt/course/5 renders, deployment.yaml is unchanged (baseline hash), and the render contains web-config-<hash> and web-secret-<hash>",
+          "verificationScriptFile": "q5_s1_validate_render.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The rendered Deployment references the generated names in envFrom and in the /etc/web secret volume",
+          "verificationScriptFile": "q5_s2_validate_rewrite.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The cluster ConfigMap web-config-<hash> has MODE=prod, REGION=eu and settings.conf content retries=3",
+          "verificationScriptFile": "q5_s3_validate_cm_data.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The cluster Secret web-secret-<hash> decodes to token=abc123",
+          "verificationScriptFile": "q5_s4_validate_secret.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Within ~90s the pod is Running and printenv MODE == prod and cat /etc/web/token == abc123",
+          "verificationScriptFile": "q5_s5_validate_running.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "namespace": "q06",
+      "machineHostname": "ckad9999",
+      "question": "`/opt/course/6/base` holds a working kustomize base: Deployment `web` (1 replica, nginx:1.25, container `web` with containerPort 80) and Service `web` (port 80). `/opt/course/6/overlays/prod` is empty.\nCreate `overlays/prod/kustomization.yaml` that builds on `../../base` (do NOT touch the base) so that the prod result:\n- targets namespace `q06`\n- gives every object the `prod-` name prefix (namePrefix)\n- carries the label `env=prod` on every object AND on the pods\n- updates the image nginx to tag `1.26`\n- scales the Deployment to 3 replicas\n- gives container `web` resource limits `cpu: 200m` / `memory: 128Mi` through a strategic-merge patch\n- changes the Service port to `8080` through a JSON6902 patch\nApply with `kubectl apply -k /opt/course/6/overlays/prod`.\n\nTip: the `replicas` transformer and the patch targets must use the ORIGINAL base names (`web`), not the prefixed names (`prod-web`) - namePrefix is applied after them.\nUse `commonLabels` (or `labels` with `includeTemplates: true`) so `env=prod` also lands on the pod template - plain `labels:` with defaults does not touch the pods.\nPreview the merged result first: `kubectl kustomize /opt/course/6/overlays/prod`.",
+      "concepts": [
+        "kustomize",
+        "overlays",
+        "strategic-merge-patch",
+        "json6902",
+        "namePrefix"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "kubectl kustomize /opt/course/6/overlays/prod renders Deployment prod-web and Service prod-web",
+          "verificationScriptFile": "q6_s1_validate_render.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The base files under /opt/course/6/base are unchanged vs the baseline hashes",
+          "verificationScriptFile": "q6_s2_validate_base_untouched.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Cluster objects prod-web (Deployment and Service) exist and carry env=prod including the pod template",
+          "verificationScriptFile": "q6_s3_validate_labels_prefix.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The cluster Deployment runs nginx:1.26 and has spec.replicas == 3",
+          "verificationScriptFile": "q6_s4_validate_image_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Container web has limits cpu 200m / memory 128Mi AND still has its nginx:1.26 image and containerPort 80 (merged, not replaced)",
+          "verificationScriptFile": "q6_s5_validate_strategic.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "6",
+          "description": "Service prod-web has ports[0].port 8080 and targetPort 80",
+          "verificationScriptFile": "q6_s6_validate_json6902.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "7",
+          "description": "Within ~90s three pods are Ready and all carry env=prod",
+          "verificationScriptFile": "q6_s7_validate_live.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "namespace": "q07",
+      "machineHostname": "ckad9999",
+      "question": "The kustomization in `/opt/course/7` is broken: `kubectl kustomize /opt/course/7` fails. Even once it renders, the output would still not match the intent below.\nFix `kustomization.yaml` ONLY - `deployment.yaml` and `service.yaml` must stay untouched. The intended result in namespace `q07`:\n- Deployment `web` with 2 replicas and image `nginx:1.26`\n- the label `team=blue` on the Deployment AND the Service\n- container `web` gets env `LOG=debug` through the patch in the kustomization\nThree faults are planted: a wrong resource filename, a misspelled transformer key, and a patch targeting a Deployment name that does not exist. Find and fix all three, then apply with `kubectl apply -k /opt/course/7`.\n\nTip: run `kubectl kustomize /opt/course/7` after every fix - it renders without touching the cluster and names the next error.\nPatches match the ORIGINAL resource names from the manifests - the patch must target the Deployment actually defined in `deployment.yaml`.",
+      "concepts": [
+        "kustomize",
+        "troubleshooting",
+        "patches",
+        "commonLabels"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "kubectl kustomize /opt/course/7 exits 0 AND deployment.yaml/service.yaml are unchanged vs the baseline hashes",
+          "verificationScriptFile": "q7_s1_validate_renders.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Cluster Deployment web has 2 replicas and runs nginx:1.26",
+          "verificationScriptFile": "q7_s2_validate_replicas_image.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The label team=blue is on Deployment web AND Service web",
+          "verificationScriptFile": "q7_s3_validate_labels.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Container web carries env LOG=debug added via the patch",
+          "verificationScriptFile": "q7_s4_validate_patch_env.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Within ~90s both pods are Ready and Service web has at least 2 ready endpoints",
+          "verificationScriptFile": "q7_s5_validate_applied_live.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "namespace": "q08",
+      "machineHostname": "ckad9999",
+      "question": "A local Helm chart repository is running and registered as `exam` (chart `exam/webchart`). Do NOT run `helm install` - this exercise is render + kustomize only.\n1. Render the chart to plain YAML:\n`helm template legacy exam/webchart --version 0.1.0 --namespace q08 --set replicaCount=2 --set service.port=8080 > /opt/course/8/base/all.yaml`\n2. Create `/opt/course/8/kustomization.yaml` that:\n- lists `base/all.yaml` as its resource\n- sets the namespace to `q08`\n- stamps the annotation `owner=platform` onto every object (commonAnnotations)\n- scales Deployment `legacy-webchart` to 4 replicas (replicas transformer)\n3. Apply with `kubectl apply -k /opt/course/8`.\n\nTip: `helm template` only renders - the objects do not exist until `kubectl apply -k` runs.\nThe `replicas` transformer must target the rendered name `legacy-webchart`.\nProve no release was created: `helm list -n q08` must stay empty.",
+      "concepts": [
+        "helm-template",
+        "kustomize",
+        "commonAnnotations",
+        "replicas-transformer"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "base/all.yaml is valid YAML containing Deployment legacy-webchart with 2 replicas (nginx:1.25) and a Service on port 8080",
+          "verificationScriptFile": "q8_s1_validate_base.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "kubectl kustomize /opt/course/8 exits 0 (gate for the dependent cluster checks)",
+          "verificationScriptFile": "q8_s2_validate_render.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Cluster Deployment legacy-webchart has spec.replicas == 4 and 4 ready pods within ~120s",
+          "verificationScriptFile": "q8_s3_validate_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "Deployment legacy-webchart AND Service legacy-webchart carry the annotation owner=platform",
+          "verificationScriptFile": "q8_s4_validate_annotation.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "No helm release exists in q08 (helm list -n q08 empty) AND the deployment is applied",
+          "verificationScriptFile": "q8_s5_validate_no_release.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "namespace": "q09",
+      "machineHostname": "ckad9999",
+      "question": "The `q09` namespace needs a custom API for widget inventory. In `/opt/course/9`, write a CustomResourceDefinition `widgets.q09.exam.example.com` and apply it:\n- group `q09.exam.example.com`, kind `Widget`, names: plural `widgets`, singular `widget`, shortName `wd`, scope `Namespaced`\n- one version `v1`, served AND stored\n- schema for `spec`: `size` (integer, minimum 1, maximum 10) and `color` (string, only `red`/`green`/`blue`, DEFAULT `green`) - BOTH required\n- the status subresource ENABLED\n- additional printer columns `SIZE` reading `.spec.size` and `COLOR` reading `.spec.color`\n\nThen create two Widgets in `q09`: `w1` with `size: 3` and NO color at all, and `w2` with `size: 5` and `color: blue`.\n\nTip: you never write the word green anywhere - the API server must default it into `w1` from the schema. `kubectl get wd -n q09` must list both Widgets under your custom SIZE and COLOR columns. The schema must be strict: size 11 or color purple must be REJECTED - check with `kubectl apply --dry-run=server` so nothing invalid ever lands.\nCRDs are cluster-scoped: `kubectl get crd` takes NO `-n` flag.",
+      "concepts": [
+        "crd",
+        "custom-resources",
+        "openapiv3-schema",
+        "schema-defaults",
+        "printer-columns",
+        "status-subresource"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "CRD widgets.q09.exam.example.com exists (cluster-scoped) with group q09.exam.example.com, kind Widget, plural widgets, singular widget, shortName wd, scope Namespaced, v1 served+stored and Established=True",
+          "verificationScriptFile": "q9_s1_validate_crd.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Schema enforces size (integer, minimum 1, maximum 10, required) and color (string, enum exactly red/green/blue, default green, required)",
+          "verificationScriptFile": "q9_s2_validate_schema.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The CRD enables the status subresource",
+          "verificationScriptFile": "q9_s3_validate_subresource.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Widget w1 exists in q09 with size 3 and color green (API-server default), Widget w2 with size 5 and color blue",
+          "verificationScriptFile": "q9_s4_validate_instances.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Server-side dry-run REJECTS a Widget with size 11 and a Widget with color purple (probes from /opt/course/9/.probes) and nothing is persisted",
+          "verificationScriptFile": "q9_s5_validate_dryrun.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "6",
+          "description": "kubectl get wd -n q09 exits 0 and lists w1 and w2 under SIZE and COLOR printer columns",
+          "verificationScriptFile": "q9_s6_validate_get_output.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "6"
+    },
+    {
+      "id": "10",
+      "namespace": "q10",
+      "machineHostname": "ckad9999",
+      "question": "A Database CRD `databases.q10.exam.example.com` is already installed in the cluster and enforces a strict schema: `engine` must be one of `postgres`/`mysql`/`mariadb`, `storage` must match the pattern `^[0-9]+Gi$`, and `replicas` has a minimum of 1.\nIn `/opt/course/10` the manifest `orders-db.yaml` VIOLATES all three rules - the API server rejects it as-is.\n1. Apply the file, READ the validation errors, and FIX THE FILE ITSELF (do not create the object by other means) so that `orders-db` is created in `q10` with `engine: postgres`, `storage: 10Gi`, `replicas: 3`.\n2. Write the allowed engine values to `/opt/course/10/out/engines.txt` - one per line, sorted.\n3. Write the output of `kubectl api-resources --api-group=q10.exam.example.com -o name` to `/opt/course/10/out/resources.txt`.\n\nTip: the check re-applies YOUR FILE with `kubectl apply --dry-run=server -f /opt/course/10/orders-db.yaml` - patching the live object while leaving the file broken fails. Read the enum straight from the CRD: `kubectl get crd databases.q10.exam.example.com -o yaml`.",
+      "concepts": [
+        "crd",
+        "custom-resources",
+        "schema-validation",
+        "api-resources",
+        "troubleshooting"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Database orders-db exists in q10 with engine postgres, storage 10Gi and replicas 3",
+          "verificationScriptFile": "q10_s1_validate_cr.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "/opt/course/10/orders-db.yaml was fixed in place and passes kubectl apply --dry-run=server",
+          "verificationScriptFile": "q10_s2_validate_file_fixed.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "/opt/course/10/out/engines.txt equals the live engine enum from the CRD, one value per line, sorted",
+          "verificationScriptFile": "q10_s3_validate_engines_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "/opt/course/10/out/resources.txt equals live 'kubectl api-resources --api-group=q10.exam.example.com -o name' output",
+          "verificationScriptFile": "q10_s4_validate_resources_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "5"
+    },
+    {
+      "id": "11",
+      "namespace": "q11",
+      "machineHostname": "ckad9999",
+      "question": "The `q11` namespace runs a tiny certificate operator: the `cert-operator` Deployment watches Cert resources of the CRD `certs.q11.exam.example.com` (group `q11.exam.example.com`, kind `Cert`). For every Cert that does not yet have `status.phase: Ready` it creates a Secret named `<name>-tls` holding the Cert's hosts comma-joined under the key `hosts` plus the annotation `exam/expires-days=<spec.days>`, then sets `status.phase: Ready` on the Cert. The operator is installed and WORKING.\n1. Discover the new API (`kubectl api-resources --api-group=q11.exam.example.com`, `kubectl explain cert`) and create two Certs in `q11`: `site` with `hosts` of `example.org` and `www.example.org` and `days: 90`; `api` with `hosts` of `api.example.org` and NO days field - let the API server default it.\n2. Wait until the operator has reconciled BOTH Certs, then write one line per Cert in the format `<name> <phase>`, sorted by name, to `/opt/course/11/out/phases.txt`.\n\nTip: `kubectl get certs -n q11 -o yaml` shows both what YOU wrote (spec) and what the operator did (status and Secrets). The schema defaults `spec.days` to 30, so `api` must be reconciled with annotation `exam/expires-days=30`. Give the operator a few seconds - it reconciles in a loop every 2s.",
+      "concepts": [
+        "crd",
+        "custom-resources",
+        "operator",
+        "status-subresource",
+        "api-discovery"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Cert site exists in q11 with hosts example.org,www.example.org (compared as a set) and days 90",
+          "verificationScriptFile": "q11_s1_validate_cert_site.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Cert api exists in q11 with host api.example.org and days 30 (read after schema defaulting)",
+          "verificationScriptFile": "q11_s2_validate_cert_api.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Operator reconciled both Certs: Secret site-tls hosts key example.org,www.example.org with annotation exam/expires-days=90; Secret api-tls hosts api.example.org with annotation 30",
+          "verificationScriptFile": "q11_s3_validate_reconciled.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "/opt/course/11/out/phases.txt equals the live '<name> <status.phase>' lines, sorted by name",
+          "verificationScriptFile": "q11_s4_validate_phases_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "5"
+    },
+    {
+      "id": "12",
+      "namespace": "q12",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/12` there is a flawed `Dockerfile`: it is a single-stage build, runs as root, and serves on the privileged port 80.\nRewrite the Dockerfile completely as a multi-stage build:\n- stage 1: `busybox:1.36 AS builder` - create `/out/index.html` containing the single line `shipwright-q12`\n- final stage: `busybox:1.36` - copy the page to `/www`, run as a dedicated non-root user with uid `10001` (create it with adduser), and serve `/www` with `httpd -f -p 8080`\nThen ship it:\n- build and push the image to the local registry as `localhost:5000/q12/app:v1`\n- in the `q12` namespace create a Deployment `app` (container name `app`) with 2 replicas exposing container port 8080\n- create a Service `app` mapping port 80 to the container port\n\nTip: the registry is already running on localhost:5000 - `docker build -t localhost:5000/q12/app:v1 /opt/course/12` then `docker push`.\n`COPY --from=builder /out/index.html /www/index.html` moves the page between stages.\nA seeded pod `probe-pod` is available for the end-to-end check: `kubectl exec probe-pod -n q12 -- wget -q -T 5 -O- http://app.q12.svc.cluster.local`.",
+      "concepts": [
+        "docker",
+        "multi-stage-builds",
+        "non-root",
+        "registry",
+        "deployments",
+        "services"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Registry lists tag v1 for repo q12/app and the manifest resolves via the registry HTTP API",
+          "verificationScriptFile": "q12_s1_validate_pushed.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "The pushed image config sets a non-root User (neither empty, 0 nor root)",
+          "verificationScriptFile": "q12_s2_validate_nonroot.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "Dockerfile is multi-stage: at least 2 FROM stages and the first declares AS",
+          "verificationScriptFile": "q12_s3_validate_multistage.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Deployment app has 2 ready replicas on localhost:5000/q12/app:v1",
+          "verificationScriptFile": "q12_s4_validate_deployed.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "From probe-pod, http://app.q12.svc.cluster.local serves shipwright-q12",
+          "verificationScriptFile": "q12_s5_validate_serves.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "namespace": "q13",
+      "machineHostname": "ckad9999",
+      "question": "Build two image versions and roll them through a Helm release.\nIn `/opt/course/13/v1` and `/opt/course/13/v2` there are two ready build contexts - each Dockerfile serves its `index.html` on port 80 with busybox httpd.\n1. Build and push BOTH images to the local registry: `localhost:5000/q13/web:v1` and `localhost:5000/q13/web:v2`.\n2. Install the chart from the local repo (registered as `exam`) in the `q13` namespace:\n   `helm install web exam/webchart --version 0.1.0 -n q13` with image repository `localhost:5000/q13/web`, image tag `v1`, and 2 replicas (pass them with `--set`).\n3. Upgrade the release so it serves tag `v2` (same repository and replica count).\n4. Roll BACK to revision 1: `helm rollback web 1 -n q13`.\nThe final state must be 2 pods serving the v1 page, with install, upgrade and rollback all recorded in the release history.\n\nTip: the registry is already running on localhost:5000 - build each context with `docker build -t ... /opt/course/13/v1` then `docker push`.\nThe chart creates a Service named `web-webchart`; the seeded pod `probe-pod` is available for the end-to-end check.\n`helm history web -n q13` must show 3 revisions with the newest deployed one described as 'Rollback to 1'.",
+      "concepts": [
+        "docker",
+        "registry",
+        "helm",
+        "install",
+        "upgrade",
+        "rollback",
+        "revisions"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Registry lists tag v1 for repo q13/web",
+          "verificationScriptFile": "q13_s1_validate_tag_v1.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Registry lists tag v2 for repo q13/web",
+          "verificationScriptFile": "q13_s2_validate_tag_v2.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Release web is deployed, history has >= 3 revisions, newest deployed is 'Rollback to 1'",
+          "verificationScriptFile": "q13_s3_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "helm get values web --revision 2 shows image.tag v2 (the upgrade happened)",
+          "verificationScriptFile": "q13_s4_validate_upgrade_happened.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "2 pods ready on localhost:5000/q13/web:v1 after the rollback",
+          "verificationScriptFile": "q13_s5_validate_pods.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "6",
+          "description": "From probe-pod, http://web-webchart.q13.svc.cluster.local serves shipwright-v1",
+          "verificationScriptFile": "q13_s6_validate_serves_v1.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "namespace": "q14",
+      "machineHostname": "ckad9999",
+      "question": "The `q14` namespace hosts four pods: `web` (app=web), `api` (app=api), `db` (app=db) and `other` (app=other). Lock the namespace down with NetworkPolicies:\n1. Create a default-deny policy that blocks ALL INGRESS traffic to every pod in the namespace.\n2. Allow pods labeled `app=web` to reach pods labeled `app=api` on TCP port 8080 only.\n3. Allow pods labeled `app=api` to reach pods labeled `app=db` on TCP port 5432 only.\n4. Allow DNS for `web` and `api`: ingress from the `kube-system` namespace on UDP and TCP port 53 (to pods labeled `app=web` or `app=api`).\nWhen you are done, `web` must still reach `api` and resolve DNS, `api` must reach `db` - while `web` must NOT reach `db` and `other` must NOT reach `api`.\n\nTip: ingress only - a default-deny egress side is not needed on this cluster, so `policyTypes: [\"Ingress\"]` is enough.\nProbe with pod IPs so DNS is not a factor: `kubectl get pod -n q14 -l app=api -o jsonpath='{.items[0].status.podIP}'` then `kubectl exec deploy/web -n q14 -- wget -q -T 3 -O- http://<api-pod-ip>:8080`.",
+      "concepts": [
+        "network-policy",
+        "default-deny",
+        "ingress-rules",
+        "namespace-selector",
+        "dns"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "A default-deny NetworkPolicy exists in q14 (empty podSelector, no ingress rules, policyTypes includes Ingress; any name)",
+          "verificationScriptFile": "q14_s1_validate_default_deny.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Positive: web can reach api on TCP 8080 (via api pod IP)",
+          "verificationScriptFile": "q14_s2_validate_web_api.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "Positive: api can reach db on TCP 5432 (via db pod IP)",
+          "verificationScriptFile": "q14_s3_validate_api_db.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Negative: web->db:5432 AND other->api:8080 stay blocked (gated on checks 2+3 passing)",
+          "verificationScriptFile": "q14_s4_validate_denied.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "DNS: web resolves api.q14.svc.cluster.local",
+          "verificationScriptFile": "q14_s5_validate_dns.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "namespace": "q15",
+      "machineHostname": "ckad9999",
+      "question": "The Deployment `locked` in the `q15` namespace crash-loops. Find out why, and fix it WHILE TIGHTENING security.\nThe pod must end up Running and serving the state page: `wget -q -O- http://127.0.0.1:8080/state` from inside the pod prints `ok`.\nFix it without weakening anything:\n- KEEP `runAsUser: 1000`, `runAsNonRoot: true` and `readOnlyRootFilesystem: true`\n- ADD `seccompProfile` type `RuntimeDefault`, `allowPrivilegeEscalation: false`, and capabilities drop `ALL`\n\nTip: `kubectl logs deploy/locked -n q15` shows the real error - the container cannot write /tmp/state on a read-only root filesystem, and busybox httpd cannot bind port 80 as non-root.\nMount a writable `emptyDir` volume at `/tmp` and edit the command so httpd serves on port 8080.\nFix the Deployment, not the pods - the rollout replaces them for you.",
+      "concepts": [
+        "debugging",
+        "crashloopbackoff",
+        "security-context",
+        "seccomp",
+        "capabilities",
+        "volumes"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Within ~120s the pod is ready AND wget http://127.0.0.1:8080/state prints ok",
+          "verificationScriptFile": "q15_s1_validate_running_serving.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "seccompProfile RuntimeDefault is set (pod or container level)",
+          "verificationScriptFile": "q15_s2_validate_seccomp.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "allowPrivilegeEscalation is false",
+          "verificationScriptFile": "q15_s3_validate_privesc.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "capabilities.drop includes ALL",
+          "verificationScriptFile": "q15_s4_validate_caps.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "NOT-WEAKENED: runAsUser 1000, runAsNonRoot true, readOnlyRootFilesystem true still set and not privileged",
+          "verificationScriptFile": "q15_s5_validate_not_weakened.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "namespace": "q16",
+      "machineHostname": "ckad9999",
+      "question": "The `q16` namespace runs Deployment `backend` (3 replicas, label `app=backend`, container port named `http` on 8080) behind a normal Service `backend`. Pod `shellless` runs the shell-less image `registry.k8s.io/pause:3.9` - `kubectl exec` fails on it.\n1. Replace the existing Service `backend` with a HEADLESS one: DELETE the Service, then create it again with `clusterIP: None`, selector `app=backend`, and ONE port `8080` named `http`.\n2. Attach an ephemeral debug container named `debugger` to pod `shellless`: image `busybox:1.36`, targeting container `pause`.\n3. From the debug container, run the SRV lookup of the headless service and capture the output on the jumphost at `/opt/course/16/out/q16-srv.txt`:\n   `nslookup -type=SRV _http._tcp.backend.q16.svc.cluster.local`\n\nTip: `kubectl debug shellless -n q16 --image=busybox:1.36 --target=pause -c debugger -- nslookup -type=SRV _http._tcp.backend.q16.svc.cluster.local`.\nThe lookup output goes to the EPHEMERAL CONTAINER'S LOGS, not your terminal - capture it with `kubectl logs shellless -n q16 -c debugger > /opt/course/16/out/q16-srv.txt`.\nA Service's clusterIP is immutable, so headless means delete + recreate, not edit.",
+      "concepts": [
+        "headless-service",
+        "ephemeral-containers",
+        "debugging",
+        "srv-records",
+        "dns"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Service backend is headless (clusterIP None), selects app=backend, has port http/8080, and 3 ready endpoints",
+          "verificationScriptFile": "q16_s1_validate_headless.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "Pod shellless has ephemeral container debugger with a busybox image and targetContainerName pause",
+          "verificationScriptFile": "q16_s2_validate_ephemeral.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "q16-srv.txt contains the canonical SRV host for each live backend pod IP (or references backend.q16.svc.cluster.local AND port 8080)",
+          "verificationScriptFile": "q16_s3_validate_srv_file.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "namespace": "q17",
+      "machineHostname": "ckad9999",
+      "question": "Build least-privilege access with a custom token audience in the `q17` namespace:\n1. ServiceAccount `reader`\n2. Role `cm-reader` allowing ONLY `get` and `list` on `configmaps`\n3. RoleBinding `cm-reader-binding` binding Role `cm-reader` to ServiceAccount `reader`\n4. Pod `tokens` (image `busybox:1.36`, command `sleep 3600`, container name `main`) running as ServiceAccount `reader`, with ONE projected volume mounted at `/var/run/secrets/vault` containing a `serviceAccountToken`:\n   - `audience: vault`\n   - `expirationSeconds: 3600`\n   - `path: vault-token`\nSo the token file ends up at `/var/run/secrets/vault/vault-token`.\n\nTip: write the whole pod manifest before applying - serviceAccountName, the projected volume and the volumeMount all go in one manifest.\nThe `audience` field is the point of the exercise - a plain token mount is not enough.\nCheck the JWT payload: `kubectl exec tokens -n q17 -- cat /var/run/secrets/vault/vault-token | cut -d. -f2` decodes to JSON containing `\"aud\":[\"vault\"]`.",
+      "concepts": [
+        "rbac",
+        "role",
+        "rolebinding",
+        "projected-volumes",
+        "serviceaccount-token",
+        "audience"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "RBAC effective for system:serviceaccount:q17:reader: get/list configmaps yes, delete configmaps no, get secrets no",
+          "verificationScriptFile": "q17_s1_validate_rbac.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "Pod tokens is Running with ServiceAccount reader (gate for checks 3+4)",
+          "verificationScriptFile": "q17_s2_validate_pod.sh",
+          "expectedOutput": "0",
+          "weightage": "0"
+        },
+        {
+          "id": "3",
+          "description": "Container main mounts a projected volume at /var/run/secrets/vault with expirationSeconds 3600 and path vault-token",
+          "verificationScriptFile": "q17_s3_validate_mount.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Decoded JWT payload has audience vault AND exp - iat == 3600",
+          "verificationScriptFile": "q17_s4_validate_token.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+REVISIONS=$(helm history bounty-app -n bounty -o json 2>/dev/null | grep -o '"revision"' )

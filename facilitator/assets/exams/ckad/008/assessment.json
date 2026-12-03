@@ -1,0 +1,265 @@
+{
+  "questions": [
+    {
+      "id": "1",
+      "namespace": "q01",
+      "machineHostname": "ckad9999",
+      "question": "In namespace `q01`:\n1. Run a pod named `core` with image `nginx:1.27-alpine` and an environment variable `APP_ENV=prod`.\n2. Save a dry-run client YAML of that exact pod to `/opt/course/1/out/core.yaml` - the file must contain the image and the env var.\n\nTip: generate first, apply second: `kubectl run core --image=nginx:1.27-alpine --dry-run=client -o yaml > ...`, add the env var, then apply the file.",
+      "concepts": ["core-concepts", "pods", "env-vars", "dry-run"],
+      "verification": [
+        {"id": "1", "description": "Pod core is Running in q01 on image nginx:1.27-alpine", "verificationScriptFile": "q1_s1_validate_pod.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "The live pod carries env var APP_ENV=prod", "verificationScriptFile": "q1_s2_validate_env.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "/opt/course/1/out/core.yaml exists and contains the image and APP_ENV=prod", "verificationScriptFile": "q1_s3_validate_yaml_file.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "2",
+      "namespace": "q02",
+      "machineHostname": "ckad9999",
+      "question": "In namespace `q02` a pod `flaky` runs busybox: its first container attempt FAILED and it recovered on the retry (restarts: 1).\n1. Write the output of `kubectl logs flaky -n q02 --previous` (the error from the failed attempt) to `/opt/course/2/out/prev-logs.txt`.\n2. Write a cluster-wide pod listing to `/opt/course/2/out/all-pods.txt`: ONE line per pod in EVERY namespace, format `<namespace>/<podname> <STATUS>` (e.g. `kube-system/coredns-abc123 Running`), sorted by namespace name.\n\nTip: `kubectl get pods -A --sort-by=.metadata.namespace -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,STATUS:.status.phase`.",
+      "concepts": ["observability", "logs", "previous-logs", "cluster-listing"],
+      "verification": [
+        {"id": "1", "description": "/opt/course/2/out/prev-logs.txt exists and contains the marker from the failed attempt (boom-permission-denied)", "verificationScriptFile": "q2_s1_validate_prev_logs.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "2", "description": "/opt/course/2/out/all-pods.txt has one <ns>/<pod> <STATUS> line per pod across all namespaces (>= 30 lines incl. kube-system and q02/flaky)", "verificationScriptFile": "q2_s2_validate_all_pods.sh", "expectedOutput": "0", "weightage": "2"}
+      ]
+    },
+    {
+      "id": "3",
+      "namespace": "q03",
+      "machineHostname": "ckad9999",
+      "question": "Namespace `q03` runs pod `web`: a single `nginx:1.25` container serving the default page on port 80.\nRebuild it as a THREE-container pod (a running pod spec cannot be edited - you must DELETE and RECREATE):\n1. container `web`: image `nginx:1.27`, containerPort 80\n2. init container `init-html`: image `busybox:1.36`, writes the exact string `init-done` into the shared volume at `/work-dir/index.html`\n3. sidecar container `logger`: image `busybox:1.36`, appends the current date to `/data/ticks.log` every 2 seconds (a loop)\n4. ONE `emptyDir` volume shared by all three: init writes it at `/work-dir`, nginx mounts it at `/usr/share/nginx/html`, logger mounts it at `/data`\n5. After recreating, verify from inside the web container that the served page shows `init-done`.\n\nTip: init containers run to completion before the sidecar starts. The served content ends up at `/usr/share/nginx/html/index.html`.",
+      "concepts": ["multi-container", "init-containers", "sidecar", "emptyDir"],
+      "verification": [
+        {"id": "1", "description": "Pod web has exactly 3 containers with names web/init-html/logger and images nginx:1.27 + busybox:1.36", "verificationScriptFile": "q3_s1_validate_containers.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "The nginx container serves init-done on port 80 (content written by the init container via the shared emptyDir)", "verificationScriptFile": "q3_s2_validate_init_content.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "3", "description": "The logger sidecar keeps appending dates to /data/ticks.log (file exists, >= 2 lines, grows between reads)", "verificationScriptFile": "q3_s3_validate_sidecar_log.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "The pod uses a single emptyDir volume (no hostPath, no PVC)", "verificationScriptFile": "q3_s4_validate_volume.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "5", "description": "Pod is Running with all containers ready and the init container completed", "verificationScriptFile": "q3_s5_validate_ready.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "4",
+      "namespace": "q04",
+      "machineHostname": "ckad9999",
+      "question": "Namespace `q04` runs Deployment `roll` (3 replicas, `nginx:1.25`, revision 1).\n1. Update the image to `nginx:1.26` and wait for the rollout to complete.\n2. Update the image to the bogus `nginx:1.91`, confirm the rollout is STUCK - do NOT fix it by simply re-setting the image.\n3. Roll back to revision 2 specifically (`--to-revision=2`) so the deployment serves `nginx:1.26` again, and wait for it.\n4. Save the output of `kubectl rollout history deployment roll --revision=2` to `/opt/course/4/out/revision2.txt`.\n\nTip: watch the stuck rollout with `kubectl rollout status` (Ctrl-C is fine), then `kubectl rollout undo deployment roll --to-revision=2`.",
+      "concepts": ["deployments", "rollouts", "rollback", "revision-history"],
+      "verification": [
+        {"id": "1", "description": "Deployment roll is available with 3/3 ready replicas", "verificationScriptFile": "q4_s1_validate_available.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "Current container image is nginx:1.26 (rolled back, not the bogus 1.91)", "verificationScriptFile": "q4_s2_validate_image.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "3", "description": "/opt/course/4/out/revision2.txt exists and is a real rollout-history output for revision 2 (mentions nginx:1.26)", "verificationScriptFile": "q4_s3_validate_revision_file.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "4", "description": "Revision history still shows the full arc (>= 3 revisions)", "verificationScriptFile": "q4_s4_validate_history.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "5",
+      "namespace": "q05",
+      "machineHostname": "ckad9999",
+      "question": "`/opt/course/5/base` holds a working kustomize base: Deployment `web` (1 replica, nginx:1.25, container `web` with containerPort 80) and Service `web` (port 80). Do NOT modify the base.\nCreate `/opt/course/5/overlays/prod/kustomization.yaml` building on `../../base` so the prod result:\n- targets namespace `q05`\n- prefixes every object with `prod-` (namePrefix)\n- carries label `env=prod` on every object AND on the pods\n- updates image nginx to tag `1.26`\n- scales the Deployment to 3 replicas\n- gives container `web` resource limits `cpu: 200m` / `memory: 128Mi` through a strategic-merge patch\n- changes the Service port to `8080` through a JSON6902 patch\nApply with `kubectl apply -k /opt/course/5/overlays/prod`.\n\nTip: patches and transformers must use the ORIGINAL base names (`web`), not the prefixed ones. Preview with `kubectl kustomize /opt/course/5/overlays/prod`.",
+      "concepts": ["kustomize", "overlays", "namePrefix", "labels", "json6902", "strategic-merge-patch"],
+      "verification": [
+        {"id": "1", "description": "kubectl kustomize /opt/course/5/overlays/prod renders Deployment prod-web and Service prod-web without errors", "verificationScriptFile": "q5_s1_validate_renders.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "The base files under /opt/course/5/base are unchanged vs the baseline hashes", "verificationScriptFile": "q5_s2_validate_base_untouched.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "Live Deployment prod-web: 3 replicas, nginx:1.26, env=prod incl. pod template, limits cpu 200m / memory 128Mi", "verificationScriptFile": "q5_s3_validate_deployment.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "Live Service (prod- prefixed) has ports[0].port 8080 and targetPort 80 (the JSON6902 patch)", "verificationScriptFile": "q5_s4_validate_svc_port.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "5", "description": "Three prod-web pods are Ready and carry env=prod", "verificationScriptFile": "q5_s5_validate_pods.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "6",
+      "namespace": "q06",
+      "machineHostname": "ckad9999",
+      "question": "In namespace `q06` create a Job `batcher` (image `busybox:1.36`) running `sh -c 'sleep 5; echo done'` with:\n- `completions: 5`\n- `parallelism: 2`\n- `backoffLimit: 2`\n- `activeDeadlineSeconds: 300`\n1. Create the Job.\n2. Wait until it is Complete (all 5 items succeeded).\n\nTip: generate the skeleton with `kubectl create job batcher --image=busybox:1.36 --dry-run=client -o yaml -n q06`, then edit the fields in.",
+      "concepts": ["jobs", "completions", "parallelism", "backoffLimit", "activeDeadlineSeconds"],
+      "verification": [
+        {"id": "1", "description": "Job batcher has completions 5 and parallelism 2", "verificationScriptFile": "q6_s1_validate_completions.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "2", "description": "Job batcher has backoffLimit 2 and activeDeadlineSeconds 300", "verificationScriptFile": "q6_s2_validate_limits.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "Job batcher is Complete with status.succeeded 5", "verificationScriptFile": "q6_s3_validate_complete.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "4", "description": "Five pods labelled job-name=batcher finished successfully", "verificationScriptFile": "q6_s4_validate_pods.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "7",
+      "namespace": "q07",
+      "machineHostname": "ckad9999",
+      "question": "In namespace `q07` create a CronJob `ticker` (image `busybox:1.36`) that writes `date; echo tick` to stdout with:\n- schedule `*/2 * * * *`\n- `successfulJobsHistoryLimit: 2`, `failedJobsHistoryLimit: 1`\n- `startingDeadlineSeconds: 30`\n1. Create the CronJob.\n2. Create a manual Job named `manual-tick` FROM the CronJob and wait for it to complete.\n\nTip: `kubectl create job manual-tick --from=cronjob/ticker -n q07`.",
+      "concepts": ["cronjobs", "schedules", "history-limits", "manual-job"],
+      "verification": [
+        {"id": "1", "description": "CronJob ticker has the schedule, history limits (2/1) and startingDeadlineSeconds 30", "verificationScriptFile": "q7_s1_validate_cronjob.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "2", "description": "Job manual-tick exists in q07 and was created from the cronjob", "verificationScriptFile": "q7_s2_validate_manual_job.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "manual-tick completed successfully", "verificationScriptFile": "q7_s3_validate_manual_done.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "8",
+      "namespace": "q08",
+      "machineHostname": "ckad9999",
+      "question": "The cluster has a single node.\n1. Label the node with `disk=fast`.\n2. Taint it with `tier=frontend:PreferNoSchedule` (a SOFT taint, on purpose - a NoSchedule taint on a single-node cluster would block every other exam task).\n3. In namespace `q08` create pod `t-pod` (image `busybox:1.36`, command `sleep 3600`) that TOLERATES the taint and uses a nodeSelector for `disk=fast`.\n4. Confirm the pod lands on that node.\n\nTip: `kubectl taint nodes <node> tier=frontend:PreferNoSchedule` and `kubectl label nodes <node> disk=fast`.",
+      "concepts": ["scheduling", "node-labels", "taints", "tolerations", "nodeSelector"],
+      "verification": [
+        {"id": "1", "description": "The node carries label disk=fast", "verificationScriptFile": "q8_s1_validate_label.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "The node carries taint tier=frontend:PreferNoSchedule", "verificationScriptFile": "q8_s2_validate_taint.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "Pod t-pod has a toleration for tier=frontend and a nodeSelector disk=fast", "verificationScriptFile": "q8_s3_validate_pod_spec.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "Pod t-pod is Running on the labeled node", "verificationScriptFile": "q8_s4_validate_running.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "9",
+      "namespace": "q09",
+      "machineHostname": "ckad9999",
+      "question": "`/opt/course/9/settings.conf` contains a single value.\n1. Create ConfigMap `appconf` from that file with the KEY `settings` (not the filename) - the configmap must have exactly one data key.\n2. Create pod `cm-user` (image `nginx:1.27-alpine`, it may sleep) that consumes the configmap BOTH ways:\n   - env var `APP_MODE` sourced from configmap key `settings`\n   - the whole configmap mounted as a volume at `/etc/app`\n3. Verify inside the pod: `printenv APP_MODE` shows the value and `/etc/app/settings` exists.\n\nTip: `kubectl create configmap appconf --from-file=settings=/opt/course/9/settings.conf -n q09`.",
+      "concepts": ["configmaps", "from-file", "env-vars", "volume-mounts"],
+      "verification": [
+        {"id": "1", "description": "ConfigMap appconf has data key settings with the value from settings.conf", "verificationScriptFile": "q9_s1_validate_configmap.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "Pod cm-user sources APP_MODE via configMapKeyRef settings AND mounts the configmap at /etc/app", "verificationScriptFile": "q9_s2_validate_pod_spec.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "Inside the pod printenv APP_MODE shows the settings value", "verificationScriptFile": "q9_s3_validate_env_live.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "File /etc/app/settings exists inside the pod with the same content", "verificationScriptFile": "q9_s4_validate_volume_live.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "10",
+      "namespace": "q10",
+      "machineHostname": "ckad9999",
+      "question": "In namespace `q10`:\n1. Create Secret `api-creds` with literal `API_KEY=LmLHbYhsgWZwNifiqaRorH8T`.\n2. Create ServiceAccount `vault-reader`.\n3. Create pod `tokens` (image `busybox:1.36`, command `sleep 3600`) running as ServiceAccount `vault-reader` with:\n   - env var `API_KEY` sourced from the secret\n   - a projected volume mounted at `/var/run/secrets/vault` containing a `serviceAccountToken` with `audience: vault`, `expirationSeconds: 3600`, path `vault-token`\n4. Create pod `isolated` (image `busybox:1.36`, command `sleep 3600`) with `automountServiceAccountToken: false`.\n\nTip: the projected token is a JWT - decode its middle segment and check the `aud` claim to verify your work.",
+      "concepts": ["secrets", "serviceaccounts", "projected-volumes", "serviceAccountToken", "automountServiceAccountToken"],
+      "verification": [
+        {"id": "1", "description": "Secret api-creds carries key API_KEY with the exact literal value", "verificationScriptFile": "q10_s1_validate_secret.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "Pod tokens exposes API_KEY from the secret as an env var (live value matches)", "verificationScriptFile": "q10_s2_validate_env.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "The mounted vault-token decodes to a JWT whose aud claim contains vault", "verificationScriptFile": "q10_s3_validate_audience.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "4", "description": "Token lifetime exp - iat == 3600 and the file sits at /var/run/secrets/vault/vault-token", "verificationScriptFile": "q10_s4_validate_expiry_path.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "5", "description": "Pod isolated sets automountServiceAccountToken false and runs as a fresh default SA", "verificationScriptFile": "q10_s5_validate_isolated.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "11",
+      "namespace": "q11",
+      "machineHostname": "ckad9999",
+      "question": "In namespace `q11`:\n1. Create a LimitRange `mem-range` limiting CONTAINER memory to max `500Mi` and min `100Mi`.\n2. Create a ResourceQuota `team-quota` with hard requests `cpu: 1` / `memory: 1Gi` and hard limits `cpu: 2` / `memory: 2Gi`.\n3. Create pod `fit` (image `nginx:1.27-alpine`) with requests `cpu: 100m` / `memory: 250Mi` and limits `cpu: 200m` / `memory: 500Mi` - it must start.\n4. Try to create pod `fat` (requests `cpu: 2` / `memory: 3Gi`, limits `cpu: 3` / `memory: 4Gi`) and save the REJECTION message of `kubectl apply` to `/opt/course/11/out/rejected.txt`.\n\nTip: the rejection says `exceeded quota` - capture stderr: `kubectl apply -f fat.yaml > /dev/null 2> /opt/course/11/out/rejected.txt`.",
+      "concepts": ["resource-quotas", "limitranges", "resource-requests", "rejection-handling"],
+      "verification": [
+        {"id": "1", "description": "LimitRange mem-range (min 100Mi / max 500Mi) and ResourceQuota team-quota (1/1Gi requests, 2/2Gi limits) exist with correct values", "verificationScriptFile": "q11_s1_validate_objects.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "Pod fit is Running with the exact requests/limits from the task", "verificationScriptFile": "q11_s2_validate_fit_pod.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "/opt/course/11/out/rejected.txt exists and contains the quota rejection (exceeded quota)", "verificationScriptFile": "q11_s3_validate_rejection_file.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "4", "description": "Pod fit memory sits within the LimitRange bounds and was admitted by the quota", "verificationScriptFile": "q11_s4_validate_bounds.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "12",
+      "namespace": "q12",
+      "machineHostname": "ckad9999",
+      "question": "`/opt/course/12/lockdown.yaml` declares Deployment `lockdown` (busybox:1.36 running `sh -c 'sleep 3600'`, replicas 1) but has NO security context at all.\nFIX THE FILE itself (do not solve it by other means) so that the container:\n- runs with `runAsUser: 101` and `runAsNonRoot: true`\n- drops ALL capabilities but ADDS `NET_ADMIN`\n- has `readOnlyRootFilesystem: true` and `allowPrivilegeEscalation: false`\nand scales to 2 replicas. Apply the file.\n\nTip: the validator re-applies YOUR file first - patching the live object while leaving the file broken fails. Prove the file is good with `kubectl apply --dry-run=server -f`.",
+      "concepts": ["security-contexts", "runAsUser", "capabilities", "readOnlyRootFilesystem", "declarative-fix"],
+      "verification": [
+        {"id": "1", "description": "/opt/course/12/lockdown.yaml passes a server dry-run and contains the full hardening + replicas 2", "verificationScriptFile": "q12_s1_validate_file.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "2", "description": "Live Deployment lockdown carries the complete security context (runAsUser 101, runAsNonRoot, drop ALL + NET_ADMIN, readOnlyRootFilesystem, no privilege escalation)", "verificationScriptFile": "q12_s2_validate_live.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "3", "description": "Deployment lockdown is available with 2 ready replicas", "verificationScriptFile": "q12_s3_validate_available.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "13",
+      "namespace": "q13",
+      "machineHostname": "ckad9999",
+      "question": "Namespace `q13` runs Deployment `api` (2 replicas, `nginx:1.27-alpine`, containerPort 80 named `http`) whose readinessProbe points at the WRONG port (`8080`) - the pods never become Ready.\nFix the Deployment (edit or patch it):\n1. readinessProbe: HTTP GET on path `/` at port `80`, with `initialDelaySeconds: 5`.\n2. livenessProbe: exec probe running `ls /`, with `initialDelaySeconds: 5` and `periodSeconds: 5`.\n3. Wait for the rollout - pods must be Ready with zero restarts.\n\nTip: `kubectl describe pod` shows why readiness keeps failing.",
+      "concepts": ["probes", "readinessProbe", "livenessProbe", "probe-tuning"],
+      "verification": [
+        {"id": "1", "description": "readinessProbe is an httpGet on path / at port 80", "verificationScriptFile": "q13_s1_validate_readiness.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "livenessProbe is exec 'ls /' with initialDelaySeconds 5 and periodSeconds 5", "verificationScriptFile": "q13_s2_validate_liveness.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "3", "description": "readinessProbe has initialDelaySeconds 5", "verificationScriptFile": "q13_s3_validate_readiness_timing.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "Deployment api is available and its pods show no container restarts", "verificationScriptFile": "q13_s4_validate_healthy.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "14",
+      "namespace": "q14",
+      "machineHostname": "ckad9999",
+      "question": "Namespaces `qa` and `production` each run a healthy pod (`probe-ok-1`, `probe-ok-2`) and a pod with a BROKEN liveness probe (`probe-bad-1`, `probe-bad-2` - the probe keeps failing and the container keeps restarting).\n1. Find every pod whose liveness probe is failing and write them to `/opt/course/14/out/unhealthy.txt`, ONE per line, format `<namespace>/<podname>` (e.g. `qa/probe-bad-1`). The healthy pods must NOT be listed.\n2. In `qa`, Deployment `payments` crashloops because of a bad container command. Fix it so the command is exactly `sh -c 'sleep 3600'` (patch/edit the deployment - do not delete and recreate it by hand), and wait for it to recover.\n\nTip: restart counts and events tell you which probes fail: `kubectl get pods -A` then `kubectl describe pod` / `kubectl get events`.",
+      "concepts": ["observability", "troubleshooting", "liveness-probes", "crashloop"],
+      "verification": [
+        {"id": "1", "description": "unhealthy.txt lists exactly qa/probe-bad-1 and production/probe-bad-2 (healthy probe-ok pods not listed)", "verificationScriptFile": "q14_s1_validate_unhealthy_file.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "2", "description": "Deployment payments runs the fixed command sh -c 'sleep 3600'", "verificationScriptFile": "q14_s2_validate_command.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "3", "description": "Deployment payments is available with zero restarts on its pods", "verificationScriptFile": "q14_s3_validate_recovered.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "No pod is in CrashLoopBackOff in qa anymore", "verificationScriptFile": "q14_s4_validate_no_crashloops.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "15",
+      "namespace": "q15",
+      "machineHostname": "ckad9999",
+      "question": "Namespace `q15` runs Deployment `backend` (3 replicas, label `app=backend`, container port named `http` on 8080) behind a normal Service `backend`. Pod `shellless` runs the shell-less image `registry.k8s.io/pause:3.9` - `kubectl exec` fails on it.\n1. Replace the Service `backend` with a HEADLESS one: DELETE the Service, then create it again with `clusterIP: None`, selector `app=backend`, and ONE port `8080` named `http`.\n2. Attach an ephemeral debug container named `debugger` to pod `shellless`: image `busybox:1.36`, targeting container `pause`.\n3. From the debug container, run the SRV lookup of the headless service and capture the output on the jumphost at `/opt/course/15/out/q15-srv.txt`:\n   `nslookup -type=SRV _http._tcp.backend.q15.svc.cluster.local`\n\nTip: a Service's clusterIP is immutable - headless means delete + recreate. The lookup output goes to the EPHEMERAL CONTAINER'S LOGS, not your terminal: `kubectl logs shellless -n q15 -c debugger > /opt/course/15/out/q15-srv.txt`.",
+      "concepts": ["services", "headless", "ephemeral-containers", "kubectl-debug", "SRV-records"],
+      "verification": [
+        {"id": "1", "description": "Service backend is headless (clusterIP None) with one port 8080 named http and selector app=backend", "verificationScriptFile": "q15_s1_validate_headless.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "Ephemeral container debugger exists on pod shellless targeting container pause with busybox:1.36", "verificationScriptFile": "q15_s2_validate_debugger.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "q15-srv.txt contains the SRV answer with stable pod names (backend-*.backend.q15.svc.cluster.local) or the service FQDN", "verificationScriptFile": "q15_s3_validate_srv_file.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "4", "description": "The captured SRV output references port 8080", "verificationScriptFile": "q15_s4_validate_srv_port.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "16",
+      "namespace": "q16",
+      "machineHostname": "ckad9999",
+      "question": "Namespace `q16` runs Deployment `web` (2 replicas) and Deployment `api` (1 replica), both `nginx:1.27-alpine` with containerPort 80 named `http`.\n1. Create Service `web-svc`: ClusterIP, ONE port `6262` named `http` targeting `http` (container port 80).\n2. Create Service `api-svc`: ClusterIP, port `80` targeting `http`.\n3. Create Ingress `edge` (apiVersion `networking.k8s.io/v1`, `ingressClassName: nginx`):\n   - host `shop.local`: path `/` -> service `web-svc` port `6262` (pathType `Prefix`)\n   - same host: path `/api` -> service `api-svc` port `80` (pathType `Prefix`)\n4. Verify `web-svc` has 2 endpoints.\n\nTip: in v1 Ingress, `pathType` is mandatory and backends live under `rules[].http.paths[].backend.service`.",
+      "concepts": ["services", "clusterip", "ingress", "path-routing", "endpoints"],
+      "verification": [
+        {"id": "1", "description": "Service web-svc is ClusterIP with port 6262 named http targeting http", "verificationScriptFile": "q16_s1_validate_web_svc.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "web-svc has exactly 2 endpoint addresses", "verificationScriptFile": "q16_s2_validate_endpoints.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "Ingress edge exists with apiVersion networking.k8s.io/v1 and ingressClassName nginx", "verificationScriptFile": "q16_s3_validate_ingress_class.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "Ingress host shop.local carries two Prefix routes / and /api with correct pathTypes", "verificationScriptFile": "q16_s4_validate_rules.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "5", "description": "Route backends point at web-svc:6262 and api-svc:80, and api-svc exists on port 80", "verificationScriptFile": "q16_s5_validate_backends.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "17",
+      "namespace": "q17",
+      "machineHostname": "ckad9999",
+      "question": "Namespace `q17` runs Deployment `api` (label `app=api`, `nginx:1.27-alpine`, port 80) behind Service `api` (port 80). Pods `allowed-client` (label `access=granted`) and `blocked-client` (label `access=denied`) run `busybox:1.36` with `sleep 3600`.\n1. Create NetworkPolicy `api-deny`: select pods `app=api`, deny ALL ingress AND all egress.\n2. Create NetworkPolicy `api-allow`: allow ingress to `app=api` ONLY from pods labeled `access=granted`, on TCP port 80.\n3. Keep DNS working: `api-deny` must still allow egress to UDP/TCP port 53 (kube-dns in kube-system).\n4. Prove all three: wget from `allowed-client` succeeds, wget from `blocked-client` times out, and the api pod can still resolve a service name.\n\nTip: write the deny-all policy FIRST or the allow policy is meaningless; use `wget -T 3` so the blocked test fails fast.",
+      "concepts": ["networkpolicies", "default-deny", "label-selectors", "dns-egress"],
+      "verification": [
+        {"id": "1", "description": "NetworkPolicy api-deny selects app=api and denies all ingress and egress", "verificationScriptFile": "q17_s1_validate_deny_policy.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "NetworkPolicy api-allow admits ingress only from access=granted pods on port 80", "verificationScriptFile": "q17_s2_validate_allow_policy.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "DNS egress (port 53 UDP/TCP to kube-dns) stays allowed for app=api", "verificationScriptFile": "q17_s3_validate_dns.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "LIVE: allowed-client can fetch http://api through the policy", "verificationScriptFile": "q17_s4_validate_allowed.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "5", "description": "LIVE: blocked-client cannot reach http://api (request times out)", "verificationScriptFile": "q17_s5_validate_blocked.sh", "expectedOutput": "0", "weightage": "2"}
+      ]
+    },
+    {
+      "id": "18",
+      "namespace": "q18",
+      "machineHostname": "ckad9999",
+      "question": "IMPORTANT: NO helm repositories are configured in this environment - you must add every repository yourself.\n1. Add the Bitnami repository: `helm repo add bitnami https://charts.bitnami.com/bitnami` and run `helm repo update`.\n2. Save the default values of chart `bitnami/nginx` to `/opt/course/18/out/values.txt` (via `helm show values`).\n3. Install chart `bitnami/nginx` as release `webapp` into namespace `q18` with `--set replicaCount=3`, then UPGRADE the same release to `--set replicaCount=5` and wait for the rollout.\n4. A stuck release named `stuck-release` exists in this namespace. Write its name and its current STATUS on ONE line to `/opt/course/18/out/pending.txt`.\n\nTip: `helm list -n q18` (or `-A`) exposes releases that hang in pending-install; the file just needs e.g. `stuck-release pending-install`.",
+      "concepts": ["helm", "repositories", "show-values", "install", "upgrade", "release-status"],
+      "verification": [
+        {"id": "1", "description": "The candidate helm config registers repository bitnami at https://charts.bitnami.com/bitnami (added by the candidate, not pre-seeded)", "verificationScriptFile": "q18_s1_validate_repo_added.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "/opt/course/18/out/values.txt exists and contains bitnami/nginx default values (replicaCount)", "verificationScriptFile": "q18_s2_validate_values_file.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "Release webapp is deployed at revision >= 2 with 5 running replicas (nginx)", "verificationScriptFile": "q18_s3_validate_webapp.sh", "expectedOutput": "0", "weightage": "2"},
+        {"id": "4", "description": "/opt/course/18/out/pending.txt names stuck-release with its pending status", "verificationScriptFile": "q18_s4_validate_pending_file.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "19",
+      "namespace": "q19",
+      "machineHostname": "ckad9999",
+      "question": "Release `shop` in namespace `q19` was upgraded to a broken image tag and its pods are failing.\n1. Inspect `helm history shop -n q19`, roll back to the LAST HEALTHY revision, and wait until the pods are Ready on image `nginx:1.25`.\n2. A PersistentVolume `data-pv` (2Gi, storageClassName `manual`) already exists. `/opt/course/19/data-pvc.yaml` requests a 1Gi RWO PVC but with the WRONG storageClassName - FIX THE FILE so the PVC binds, then apply it.\n3. Run pod `archiver` (image `busybox:1.36`, command `sleep 3600`) with that PVC mounted at `/data`, then create the file `/data/archived.txt` inside it with content `q19-ok`.\n\nTip: `helm rollback shop <revision> -n q19`; check the PVC status with `kubectl get pvc` - Pending means the class does not match any PV.",
+      "concepts": ["helm", "rollback", "persistent-volumes", "pvc", "storageclass"],
+      "verification": [
+        {"id": "1", "description": "Release shop pods are Ready running nginx:1.25 again", "verificationScriptFile": "q19_s1_validate_shop_healthy.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "helm history shows the rollback (>= 3 revisions, current revision is a rollback and deployed)", "verificationScriptFile": "q19_s2_validate_history.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "PVC data-pvc is Bound with storageClassName manual", "verificationScriptFile": "q19_s3_validate_pvc.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "Pod archiver wrote /data/archived.txt with content q19-ok through the PVC", "verificationScriptFile": "q19_s4_validate_archived.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    },
+    {
+      "id": "20",
+      "namespace": "q20",
+      "machineHostname": "ckad9999",
+      "question": "1. Author `/opt/course/20/widgets-crd.yaml`: a CustomResourceDefinition for group `widgets.example.com`, scope `Namespaced`, names: plural `widgets`, singular `widget`, kind `Widget`, shortName `wd`; version `v1` served AND stored with schema:\n   - `name` (string, REQUIRED)\n   - `size` (integer, default `3`)\n   - `color` (string, enum `red`/`green`/`blue`)\n   - `status` subresource enabled\n   - additionalPrinterColumns: column `SIZE` (integer) reading `.spec.size`\n2. Apply it, then create Widget `w1` (name `alpha`, size `5`) and Widget `w2` (name `beta`, NO size - it must default to 3) in namespace `q20`.\n3. Save the output of `kubectl get widgets -n q20` (with the SIZE column showing) to `/opt/course/20/out/widgets.txt`.\n\nTip: the printer column proves itself in `kubectl get widgets` - if the column does not show, the CRD is wrong.",
+      "concepts": ["crds", "openapi-schema", "subresources", "printer-columns", "custom-resources"],
+      "verification": [
+        {"id": "1", "description": "CRD widgets.example.com exists with the correct group/names/kind/scope and shortName wd", "verificationScriptFile": "q20_s1_validate_crd_names.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "2", "description": "Schema enforces required name, integer size with default 3, and color enum red/green/blue", "verificationScriptFile": "q20_s2_validate_schema.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "3", "description": "v1 has the status subresource enabled and the SIZE printer column on .spec.size", "verificationScriptFile": "q20_s3_validate_subresource_columns.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "4", "description": "Widgets w1 (size 5) and w2 (defaulted size 3) exist in q20", "verificationScriptFile": "q20_s4_validate_widgets.sh", "expectedOutput": "0", "weightage": "1"},
+        {"id": "5", "description": "/opt/course/20/out/widgets.txt shows the SIZE column with values 5 and 3", "verificationScriptFile": "q20_s5_validate_output_file.sh", "expectedOutput": "0", "weightage": "1"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,716 @@
+{
+  "questions": [
+    {
+      "id": "1",
+      "namespace": "quay",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/1` there is a Go source file `main.go`, its module file `go.mod`, and an incomplete `Dockerfile`.\nComplete the Dockerfile so that:\n- the binary is built in a builder stage (base `golang:1.21`, copying BOTH main.go and go.mod)\n- the runtime stage is minimal (`alpine:3.19`) and runs as a non-root user (a `USER` directive)\n\nThen build the image as `localhost:5000/quay-app:v1`, push it to the local registry, and create a Deployment `quay-app` in the `quay` namespace with 1 replica using that image.\n\nTip: the registry is already running on localhost:5000.\nBuild and push from `/opt/course/1` - `docker build -t localhost:5000/quay-app:v1 .` then `docker push localhost:5000/quay-app:v1`.\nCreate the non-root user in the runtime stage with adduser, and switch to it with USER.",
+      "concepts": [
+        "docker",
+        "multi-stage-builds",
+        "non-root",
+        "registry",
+        "deployments"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Image quay-app:v1 is present in the local registry",
+          "verificationScriptFile": "q1_s1_validate_registry_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "Dockerfile sets a non-root USER directive",
+          "verificationScriptFile": "q1_s2_validate_dockerfile_user.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Deployment quay-app exists in quay using localhost:5000/quay-app:v1",
+          "verificationScriptFile": "q1_s3_validate_deployment.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "At least one quay-app pod is ready",
+          "verificationScriptFile": "q1_s4_validate_pod_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "namespace": "rigging",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/2` there are two data files: `app.properties` and `creds.txt`.\nCreate a `kustomization.yaml` in that directory that:\n- generates a ConfigMap named `app-config` from `app.properties` (configMapGenerator, with `files` or `envs`)\n- generates a Secret named `app-creds` from `creds.txt` (secretGenerator with `files`, or `literals: password=rigpass`)\n\nApply it to the `rigging` namespace with `kubectl apply -k /opt/course/2` (or `kustomize build /opt/course/2 | kubectl apply -f -`).\n\nTip: configMapGenerator and secretGenerator append a hash suffix to the names (`app-config-<hash>`) - that is expected kustomize behavior.\nSet `namespace: rigging` in the kustomization so the objects land in the right place.\nCreating the objects manually with kubectl create configmap/secret does not count - the generators must come from the kustomization.",
+      "concepts": [
+        "kustomize",
+        "configMapGenerator",
+        "secretGenerator"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "A generated ConfigMap app-config-<hash> exists in rigging and carries mode=rigging",
+          "verificationScriptFile": "q2_s1_validate_generated_configmap.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "A generated Secret app-creds-<hash> exists in rigging",
+          "verificationScriptFile": "q2_s2_validate_generated_secret.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The generated Secret decodes to password=rigpass",
+          "verificationScriptFile": "q2_s3_validate_secret_content.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "kustomization.yaml at /opt/course/2 declares both configMapGenerator and secretGenerator",
+          "verificationScriptFile": "q2_s4_validate_kustomization_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "namespace": "keel",
+      "machineHostname": "ckad9999",
+      "question": "`/opt/course/3/base` holds a working kustomize base (deployment `keel-app`, image nginx:1.25, 1 replica). `/opt/course/3/overlays/prod` is an unfinished overlay.\nFinish the prod overlay ONLY (do not edit the base) so that applying it produces, in the `keel` namespace:\n- image updated to `nginx:1.27` (kustomize `images` transformer or a patch - both are accepted)\n- 3 replicas\n- every object labeled `tier=web` (commonLabels)\n\nApply with `kubectl apply -k /opt/course/3/overlays/prod`.\n\nTip: `kubectl kustomize /opt/course/3/overlays/prod` renders the merged result without touching the cluster - grep it for the image and replicas first.\nThe overlay needs `namespace: keel` (the base has no namespace).",
+      "concepts": [
+        "kustomize",
+        "overlays",
+        "images-transformer",
+        "commonLabels"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Deployment keel-app exists in the keel namespace",
+          "verificationScriptFile": "q3_s1_validate_deployment.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The applied image is nginx:1.27",
+          "verificationScriptFile": "q3_s3_validate_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The overlay scaled the deployment to at least 3 replicas",
+          "verificationScriptFile": "q3_s2_validate_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "The pod template carries the tier=web label",
+          "verificationScriptFile": "q3_s4_validate_label.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "namespace": "rudder",
+      "machineHostname": "ckad9999",
+      "question": "Create a Helm chart with `helm create /opt/course/4/my-app` and customize its `values.yaml` so that:\n- `replicaCount` is 2\n- `image.repository` is `nginx` and `image.tag` is `1.27-alpine`\n- `service.type` is `ClusterIP`\n\nThen install the chart as a release named `rudder-app` into the `rudder` namespace.\n\nTip: the generated default values live in `/opt/course/4/my-app/values.yaml` - set all four values there before installing.\nInstall with `helm install rudder-app /opt/course/4/my-app -n rudder`.\nVerify with `helm list -n rudder` and `kubectl get deployment,service -n rudder`.",
+      "concepts": [
+        "helm",
+        "charts",
+        "values",
+        "deployments",
+        "services"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Chart scaffold exists at /opt/course/4/my-app (Chart.yaml + values.yaml)",
+          "verificationScriptFile": "q4_s1_validate_chart_scaffold.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Helm release rudder-app exists in rudder with status deployed",
+          "verificationScriptFile": "q4_s2_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The release deployment runs 2 replicas",
+          "verificationScriptFile": "q4_s3_validate_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The release deployment runs image tag 1.27-alpine",
+          "verificationScriptFile": "q4_s4_validate_image_tag.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "5",
+          "description": "The release service is of type ClusterIP",
+          "verificationScriptFile": "q4_s5_validate_service_type.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "namespace": "galleon",
+      "machineHostname": "ckad9999",
+      "question": "The `galleon` namespace runs the Helm release `galleon-app` (2 replicas, image `nginx:1.26`) - currently at revision 2. Its chart is on the jumphost at `/opt/course/5/galleon-chart`.\nYou will deliberately break the release and then rescue it:\n1. Upgrade the release setting the image to `nginx:1.99-nonexistent` (this becomes revision 3).\n2. Watch the rollout stall - the new pods cannot pull that image.\n3. Roll back to revision 2 with `helm rollback galleon-app 2 -n galleon`.\n4. Confirm the history records the rollback as a NEW revision and the pods are Running again on `nginx:1.26`.\n\nTip: `helm history galleon-app -n galleon` lists every revision with its status - a rollback appends revision N+1, history grows and never shrinks.\nUpgrade with `helm upgrade galleon-app /opt/course/5/galleon-chart -n galleon --set image=nginx:1.99-nonexistent`.",
+      "concepts": [
+        "helm",
+        "upgrade",
+        "rollback",
+        "revisions",
+        "debugging"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Helm release galleon-app exists in the galleon namespace",
+          "verificationScriptFile": "q5_s1_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The release history records at least 4 revisions (install + upgrade + broken upgrade + rollback)",
+          "verificationScriptFile": "q5_s2_validate_history_revisions.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The deployed revision is a rollback targeting revision 2",
+          "verificationScriptFile": "q5_s3_validate_rollback_target.sh",
+          "expectedOutput": "0",
+          "weightage": "3"
+        },
+        {
+          "id": "4",
+          "description": "The running pods use image nginx:1.26",
+          "verificationScriptFile": "q5_s4_validate_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "5",
+          "description": "Deployment galleon-app has 2 ready replicas",
+          "verificationScriptFile": "q5_s5_validate_replicas_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "namespace": "regatta",
+      "machineHostname": "ckad9999",
+      "question": "The Helm release `regatta-app` in the `regatta` namespace is BROKEN - its pods sit in `ImagePullBackOff` because someone rolled the release back onto the wrong revision. Its chart is on the jumphost at `/opt/course/6/regatta-chart`.\nUse `helm history regatta-app -n regatta` to find the last known good revision, then roll back to it.\nThe end state: 2 replicas Running and Ready, and a history that records your rescue.\n\nTip: `ImagePullBackOff` means the image tag cannot be pulled - find the revision that introduced the bad tag and avoid it.\n`helm rollback regatta-app <revision> -n regatta` appends a new revision - history grows and never shrinks.",
+      "concepts": [
+        "helm",
+        "rollback",
+        "revisions",
+        "debugging",
+        "imagepullbackoff"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Release regatta-app exists and history records at least 5 revisions (the rescue rollback appended one)",
+          "verificationScriptFile": "q6_s1_validate_history.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The running pods use image nginx:1.27",
+          "verificationScriptFile": "q6_s2_validate_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "Deployment regatta-app has 2 ready replicas",
+          "verificationScriptFile": "q6_s3_validate_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "The deployed revision is a rollback targeting the last good revision 2",
+          "verificationScriptFile": "q6_s4_validate_rollback_target.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "namespace": "harbor",
+      "machineHostname": "ckad9999",
+      "question": "The `harbor` namespace runs `api-app` (labeled `app=api`) behind the Service `api-svc`, plus two client deployments: `net-client` (labeled `app=client`) and `net-other` (labeled `app=other`).\nLock the namespace down and PROVE it end-to-end:\n1. Create a NetworkPolicy `deny-all` that blocks ALL ingress traffic to every pod in the namespace.\n2. Create a NetworkPolicy `allow-api` that allows ingress ONLY from pods labeled `app=client` to pods labeled `app=api` on TCP port 80.\n3. Prove the positive flow: from `net-client`, a `wget` to `api-svc` must succeed.\n4. Prove the negative flow: the same `wget` from `net-other` must fail.\n\nTip: take a baseline BEFORE applying any policy - `kubectl exec -n harbor deploy/net-client -- wget -q -O- -T 5 http://api-svc` should work while the namespace is still open.\n`deny-all` needs an empty `podSelector: {}` and NO ingress rules - it is a separate policy from `allow-api`.",
+      "concepts": [
+        "network-policy",
+        "default-deny",
+        "ingress-rules",
+        "end-to-end-validation"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "NetworkPolicy deny-all selects all pods and denies all ingress",
+          "verificationScriptFile": "q7_s1_validate_deny_all.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "NetworkPolicy allow-api permits ingress from app=client to app=api on TCP 80",
+          "verificationScriptFile": "q7_s2_validate_allow_api.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "End-to-end: net-client can reach api-svc",
+          "verificationScriptFile": "q7_s3_validate_positive_flow.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "End-to-end: net-other cannot reach api-svc",
+          "verificationScriptFile": "q7_s4_validate_negative_flow.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "namespace": "capsize",
+      "machineHostname": "ckad9999",
+      "question": "The Deployment `capsize-agent` in the `capsize` namespace is stuck in `CrashLoopBackOff`.\nDiagnose the root cause from the container logs and fix it so the container runs.\nThe container is missing one environment variable (its name is visible in the crash logs); set that variable to the value `ready`.\nAfter the fix, the fresh pod must be Running and Ready with ZERO restarts - the broken pod must be gone, replaced by the corrected one.\n\nTip: `kubectl logs deployment/capsize-agent -n capsize` shows why the container exits every time.\nA pod's env block is immutable - fix the Deployment with `kubectl set env deployment/capsize-agent ...` (or edit + apply) so the rollout replaces the pod.",
+      "concepts": [
+        "debugging",
+        "crashloopbackoff",
+        "logs",
+        "env"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Container spec sets env MISSING_CONFIG=ready",
+          "verificationScriptFile": "q8_s1_validate_env_fixed.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "The latest capsize-agent pod is in the Running phase",
+          "verificationScriptFile": "q8_s2_validate_running.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The latest capsize-agent pod is Ready",
+          "verificationScriptFile": "q8_s3_validate_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The fresh pod has zero restarts (no stale restarts carried over)",
+          "verificationScriptFile": "q8_s4_validate_no_stale_restarts.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "namespace": "galley",
+      "machineHostname": "ckad9999",
+      "question": "Create a pod named `galley-pod` in the `galley` namespace with image `busybox:1.36` running `sleep infinity`, with a COMPLETE security configuration:\n- pod-level `securityContext`: `runAsUser: 10000` and `runAsNonRoot: true`\n- container-level `securityContext`: `allowPrivilegeEscalation: false` and `seccompProfile` with type `RuntimeDefault`\n- container-level capabilities: drop `ALL`, add `NET_BIND_SERVICE`\n- container-level `readOnlyRootFilesystem: true`, with a writable `emptyDir` volume mounted at `/tmp`\n\nTip: save your manifest to `/opt/course/9/galley-pod.yaml` before applying - fields split across two levels: runAsUser/runAsNonRoot live under the pod `securityContext`, everything else under the container's `securityContext`.\nWith `readOnlyRootFilesystem: true` nothing on the container filesystem is writable - the emptyDir at `/tmp` gives the process its scratch space.",
+      "concepts": [
+        "security-context",
+        "seccomp",
+        "capabilities",
+        "read-only-filesystem",
+        "non-root"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod galley-pod exists and is Running",
+          "verificationScriptFile": "q9_s1_validate_pod_running.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Pod runs as uid 10000 with runAsNonRoot true",
+          "verificationScriptFile": "q9_s2_validate_runasuser.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Container sets allowPrivilegeEscalation: false",
+          "verificationScriptFile": "q9_s3_validate_privilege.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Container sets seccompProfile type RuntimeDefault",
+          "verificationScriptFile": "q9_s4_validate_seccomp.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Capabilities drop ALL and add NET_BIND_SERVICE",
+          "verificationScriptFile": "q9_s5_validate_capabilities.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "6",
+          "description": "readOnlyRootFilesystem true with an emptyDir volume mounted at /tmp",
+          "verificationScriptFile": "q9_s6_validate_ro_fs_volume.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "namespace": "dinghy",
+      "machineHostname": "ckad9999",
+      "question": "The pod `dinghy-app` in the `dinghy` namespace runs `nginx:1.25` - an image with NO shell, so `kubectl exec dinghy-app -n dinghy -- sh` gets you nowhere.\nAttach an ephemeral debug container (image `busybox:1.36`) to `dinghy-app` and run `nslookup kubernetes.default.svc.cluster.local` from inside the pod's network namespace.\nSave the full nslookup output to `/opt/course/10/dns.txt` on the jumphost (not inside the pod).\n\nTip: `kubectl debug -it dinghy-app -n dinghy --image=busybox:1.36 -- sh` drops you into a busybox shell sharing the pod's network namespaces - run the lookup there and copy its output into the answer file.\nbusybox `nslookup` does not use search domains - use the full FQDN `kubernetes.default.svc.cluster.local` or the lookup comes back NXDOMAIN.\nThe output you see inside the attached shell is not saved anywhere - you must write it into `/opt/course/10/dns.txt` yourself.",
+      "concepts": [
+        "debugging",
+        "ephemeral-containers",
+        "dns"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "An ephemeral container was attached to dinghy-app",
+          "verificationScriptFile": "q10_s1_validate_ephemeral_attached.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "Output file /opt/course/10/dns.txt exists and is not empty",
+          "verificationScriptFile": "q10_s2_validate_output_file.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The file contains the kubernetes.default.svc lookup answer",
+          "verificationScriptFile": "q10_s3_validate_dns_content.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "namespace": "compass",
+      "machineHostname": "ckad9999",
+      "question": "In the `compass` namespace, pod `compass-pod` runs with ServiceAccount `compass-sa` but only with the default automounted token.\nRecreate the pod so it ALSO mounts a projected volume of type `serviceAccountToken`:\n- `audience: compass-aud`\n- `expirationSeconds: 3600`\n- name the volume `token-vol` and mount it at `/var/run/secrets/tokens` (the token file then lands at `/var/run/secrets/tokens/token`)\nThe pod must end up Running again after the change.\nThen prove the audience: read the JWT from `/var/run/secrets/tokens/token`, decode its payload, and confirm it contains `compass-aud`.\n\nTip: pod specs are mostly immutable - volumes cannot be added to a running pod - so export the manifest with `kubectl get pod compass-pod -o yaml`, add the projected volume plus its volumeMount, then delete and re-apply.\nDecode the token's middle `.`-separated segment with `base64 -d` - it is base64url, so swap `-` with `+`, `_` with `/`, and add `=` padding as needed.",
+      "concepts": [
+        "projected-volumes",
+        "serviceaccount-token",
+        "audience",
+        "jwt"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod compass-pod exists and is Running",
+          "verificationScriptFile": "q11_s1_validate_pod_running.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Pod mounts a projected serviceAccountToken with audience compass-aud and expirationSeconds 3600",
+          "verificationScriptFile": "q11_s2_validate_projected_audience.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The mounted token decodes to a JWT payload carrying audience compass-aud",
+          "verificationScriptFile": "q11_s3_validate_token_payload.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "namespace": "lighthouse",
+      "machineHostname": "ckad9999",
+      "question": "A Deployment `beacon-api` (2 replicas, labeled `app=beacon-api`) runs in the `lighthouse` namespace.\n1. Create a headless Service named `beacon-headless` in `lighthouse`: selector `app=beacon-api`, port 80 (name the port `http`), and `clusterIP: None`.\n2. Run `nslookup -type=SRV beacon-headless.lighthouse.svc.cluster.local` from a temporary busybox pod and save the full output to `/opt/course/12/srv.txt` on the jumphost.\n\nTip: `kubectl run lookup -n lighthouse --image=busybox:1.36 --restart=Never -- sleep 60` gives you a resolver pod.\nThen `kubectl exec lookup -n lighthouse -- nslookup -type=SRV beacon-headless.lighthouse.svc.cluster.local > /opt/course/12/srv.txt` so the redirect captures the pod's output on the jumphost.\nHeadless means `clusterIP: None` - that is what makes DNS answer with the pod IPs instead of a single virtual IP.",
+      "concepts": [
+        "headless-service",
+        "dns",
+        "srv-records"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Headless Service beacon-headless exists with clusterIP None",
+          "verificationScriptFile": "q12_s1_validate_headless.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "The Service selects app=beacon-api and has populated endpoints",
+          "verificationScriptFile": "q12_s2_validate_selector_endpoints.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "SRV output /opt/course/12/srv.txt exists and is not empty",
+          "verificationScriptFile": "q12_s3_validate_output_file.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "The output references beacon-headless with an SRV record",
+          "verificationScriptFile": "q12_s4_validate_srv_content.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "namespace": "dockyard",
+      "machineHostname": "ckad9999",
+      "question": "In the `dockyard` namespace, create:\n1. a LimitRange named `dockyard-limits` of type `Container` that injects defaults into every new container: request cpu `200m` / memory `256Mi`, and limit cpu `500m` / memory `512Mi`\n2. a ResourceQuota named `dockyard-quota` that caps the namespace at `4` pods and `1` CPU of total requests (`requests.cpu: 1`)\n\nTip: in the LimitRange, limits go under `spec.limits[].default` and default requests under `spec.limits[].defaultRequest`.\nThe quota values live under `spec.hard` as strings: pods: \"4\", requests.cpu: \"1\".\nThis task is spec-only - do NOT run any pods.",
+      "concepts": [
+        "limitrange",
+        "resourcequota",
+        "default-requests-limits",
+        "namespace-governance"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "LimitRange dockyard-limits exists in dockyard",
+          "verificationScriptFile": "q13_s1_validate_limitrange.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "LimitRange defaults are request cpu 200m / memory 256Mi and limit cpu 500m / memory 512Mi",
+          "verificationScriptFile": "q13_s2_validate_limitrange_defaults.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "ResourceQuota dockyard-quota exists in dockyard",
+          "verificationScriptFile": "q13_s3_validate_quota.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Quota hard limits are pods=4 and requests.cpu=1",
+          "verificationScriptFile": "q13_s4_validate_quota_hard.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "6"
+    },
+    {
+      "id": "14",
+      "namespace": "berth",
+      "machineHostname": "ckad9999",
+      "question": "The `berth` namespace already runs two Services, both backed by pods: `api-svc` on port `8080` and `web-svc` on port `80`.\nCreate an Ingress named `berth-ing` for host `berth.example.com` that routes by path:\n- `/api` -> Service `api-svc` on port `8080`\n- `/web` -> Service `web-svc` on port `80`\n\nTip: both path rules live under ONE `spec.rules[]` entry with two `http.paths` entries.\nGrading parses the rule list without assuming an order - either path first is fine.\nNo ingress controller is required - the object spec is what counts.",
+      "concepts": [
+        "ingress",
+        "path-routing",
+        "rules",
+        "backends"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Ingress berth-ing exists in berth",
+          "verificationScriptFile": "q14_s1_validate_ingress.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Ingress has host berth.example.com (any rule position)",
+          "verificationScriptFile": "q14_s2_validate_host.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Path /api routes to api-svc on port 8080 (order-independent)",
+          "verificationScriptFile": "q14_s3_validate_api_path.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "Path /web routes to web-svc on port 80 (order-independent)",
+          "verificationScriptFile": "q14_s4_validate_web_path.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "5"
+    },
+    {
+      "id": "15",
+      "namespace": "skiff",
+      "machineHostname": "ckad9999",
+      "question": "In the `skiff` namespace, create a Pod named `skiff-processor` implementing the sidecar + adapter pattern:\n- container `main` (image `busybox:1.36`) writes a timestamp line to `/var/log/skiff/log.txt` every 2 seconds, using a `sh -c` loop\n- container `adapter` (image `busybox:1.36`) reads that log\n- both containers share ONE emptyDir volume named `log-vol`, mounted at `/var/log/skiff` in each of them\n\nTip: the emptyDir is declared ONCE under `spec.volumes` and mounted by BOTH containers at the same path.\nThe writer loop is typically `command: [\"sh\", \"-c\", \"while true; do date >> /var/log/skiff/log.txt; sleep 2; done\"]`.",
+      "concepts": [
+        "sidecar",
+        "adapter-pattern",
+        "emptydir",
+        "shared-volumes",
+        "multi-container-pods"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod skiff-processor exists and is Running",
+          "verificationScriptFile": "q15_s1_validate_pod_running.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Both containers main and adapter are present",
+          "verificationScriptFile": "q15_s2_validate_containers.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Pod declares the shared emptyDir volume log-vol",
+          "verificationScriptFile": "q15_s3_validate_shared_volume.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Adapter container mounts log-vol",
+          "verificationScriptFile": "q15_s4_validate_adapter_mount.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Main container mounts log-vol and its command writes into /var/log/skiff",
+          "verificationScriptFile": "q15_s5_validate_main_writer.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "5"
+    },
+    {
+      "id": "16",
+      "namespace": "q16",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/16` there is a CRD skeleton `crd.yaml` for a `Widget` custom resource whose schema currently accepts ANYTHING, plus `valid-widget.yaml`, `invalid-missing.yaml` (a Widget with NO color) and `invalid-enum.yaml` (a Widget with color `purple`).\n1. Edit `crd.yaml` so the Widget spec requires BOTH `size` and `color`, and `color` only allows the values `red`, `blue`, `green`.\n2. Apply the CRD.\n3. Create the Widget from `valid-widget.yaml` in the `q16` namespace.\nAfterwards, the API server must REJECT both `invalid-missing.yaml` and `invalid-enum.yaml`.\n\nTip: `kubectl explain widget.spec` shows the schema the API server currently sees - rerun it after applying to confirm your edit landed.\nCRDs are cluster-scoped: `kubectl get crd` takes NO `-n` flag.\nProve the schema: `kubectl apply -f /opt/course/16/invalid-missing.yaml -n q16` and `kubectl apply -f /opt/course/16/invalid-enum.yaml -n q16` must both FAIL.",
+      "concepts": [
+        "crd",
+        "custom-resources",
+        "openapiv3-schema",
+        "validation",
+        "enum"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "CRD widgets.q16.example.com exists with group q16.example.com, kind Widget, scope Namespaced",
+          "verificationScriptFile": "q16_s1_validate_crd_identity.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "Schema marks spec.size and spec.color as required",
+          "verificationScriptFile": "q16_s2_validate_schema_required.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Color enum allows only red, blue, green",
+          "verificationScriptFile": "q16_s3_validate_schema_enum.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Widget my-widget exists in q16 with spec.size=10 and spec.color=red",
+          "verificationScriptFile": "q16_s4_validate_instance.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "API server rejects invalid-missing.yaml (required) and invalid-enum.yaml (enum)",
+          "verificationScriptFile": "q16_s5_validate_negative_tests.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ],
+      "expectedOutput": "0",
+      "weightage": "6"
+    }
+  ]
+}

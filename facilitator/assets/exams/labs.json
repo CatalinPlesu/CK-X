@@ -1,74 +1,154 @@
 {
-    "labs": [
-      {
-        "id": "ckad-001",
-        "assetPath": "assets/exams/ckad/001",
-        "name": "CKAD Comprehensive Lab - 1",
-        "category": "CKAD",
-        "description": "Hands-on exercises covering core Kubernetes concepts, pod configuration, deployments, and services with practical tasks for application deployment in a cluster.",
-        "warmUpTimeInSeconds": 260,
-         "difficulty": "Medium",
-         "examDurationInMinutes": 120
-      },
-      {
-        "id": "ckad-002",
-        "assetPath": "assets/exams/ckad/002",
-        "name": "CKAD Comprehensive Lab - 2",
-        "category": "CKAD",
-        "description": "Series of practical tasks on multi-container pods, pod design patterns, configuration, services, and networking in Kubernetes environments.",
-        "warmUpTimeInSeconds": 260,
-        "difficulty": "Hard",
-        "examDurationInMinutes": 120
-      },
-      {
-        "id": "cks-001",
-        "assetPath": "assets/exams/cks/001",
-        "name": "CKS Practice Lab - Kubernetes Security Essentials",
-        "category": "CKS",
-        "description": "Practice essential Kubernetes security concepts including network policies, RBAC, supply chain security, and runtime protection",
-        "warmUpTimeInSeconds": 260,
-        "difficulty": "Hard",
-        "examDurationInMinutes": 120
-      },
-      {
-        "id": "cka-002",
-        "assetPath": "assets/exams/cka/002",
-        "name": "CKA Practice Lab - Advanced Administration",
-        "category": "CKA",
-        "description": "Comprehensive lab covering advanced Kubernetes administration topics including storage, networking, security, and troubleshooting with focus on real-world scenarios, updated with the latest CKA exam curriculum changes.",
-        "warmUpTimeInSeconds": 360,
-        "difficulty": "Hard",
-        "examDurationInMinutes": 120
-      },
-      {
-        "id": "cka-001",
-        "assetPath": "assets/exams/cka/001",
-        "name": "CKA Practice Lab - Core Concepts",
-        "category": "CKA",
-        "description": "Practice essential Kubernetes administrator tasks covering cluster management, networking, storage, and security",
-        "warmUpTimeInSeconds": 260,
-        "difficulty": "Easy",
-        "examDurationInMinutes": 60
-      },
-      {
-        "id": "docker-001",
-        "assetPath": "assets/exams/other/001",
-        "name": "Docker Speed Run - Core Concepts",
-        "category": "Other",
-        "description": "Fast-paced practice lab covering Docker fundamentals including images, containers, volumes, networking, OCI, logging, and security best practices.",
-        "warmUpTimeInSeconds": 120,
-        "difficulty": "Medium",
-        "examDurationInMinutes": 90
-      },
-      {
-        "id": "helm-001",
-        "assetPath": "assets/exams/other/002",
-        "name": "Helm Fundamentals Lab",
-        "category": "Other",
-        "description": "Comprehensive lab covering Helm basics including chart installation, repositories, customization, packaging, debugging, and advanced Helm operations for Kubernetes applications.",
-        "warmUpTimeInSeconds": 260,
-        "difficulty": "Medium",
-        "examDurationInMinutes": 90
-      }
-    ]
-  } 
+  "labs": [
+    {
+      "id": "ckad-001",
+      "assetPath": "assets/exams/ckad/001",
+      "name": "Exam 1",
+      "category": "CKAD",
+      "description": "Hands-on exercises covering core Kubernetes concepts, pod configuration, deployments, and services with practical tasks for application deployment in a cluster.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Medium",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-002",
+      "assetPath": "assets/exams/ckad/002",
+      "name": "Exam 2",
+      "category": "CKAD",
+      "description": "Series of practical tasks on multi-container pods, pod design patterns, configuration, services, and networking in Kubernetes environments.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-003",
+      "assetPath": "assets/exams/ckad/003",
+      "name": "Exam 3",
+      "category": "CKAD",
+      "description": "Advanced 21-question, 132-point lab focused on Helm, Kustomize, RBAC, security contexts, network policies, and debugging non-trivial workloads. Includes a container build and push against a local registry.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-004",
+      "assetPath": "assets/exams/ckad/004",
+      "name": "Exam 4",
+      "category": "CKAD",
+      "description": "14-question, 105-point drill weighted toward the gaps of a 77% run: three Dockerfile build questions (multi-stage non-root, repairing a broken Dockerfile, ARG/ENV baked images), three observability questions (CrashLoop fix, ephemeral containers, readiness probes), three Kustomize questions (generators, overlays, namespace/labels), plus default-deny network policies, headless SRV capture, complete security contexts, projected token audiences, and a helm rollback through real revision history.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-005",
+      "assetPath": "assets/exams/ckad/005",
+      "name": "Exam 5",
+      "category": "CKAD",
+      "description": "16-question, 100-point recalibrated drill from the DeepSeek v2 design: an anchor helm upgrade/rollback/broken-revision rescue sequence, kustomize generators and overlay patches, registry build-and-push, default-deny network policies proven end-to-end, crashloop and security context fixes, ephemeral debugging, headless SRV, and a scaffolded CRD schema question with negative validation tests.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-006",
+      "assetPath": "assets/exams/ckad/006",
+      "name": "Exam 6",
+      "category": "CKAD",
+      "description": "15-question, 100-point recalibrated exam from the Qwen design: fix a broken Dockerfile and push to the local registry, repair a crashloop purely through a security context, kustomize generators and overlay patches, bitnami install with overrides, helm rollback to the last stable revision, rescue a release whose earlier rollback also failed, default-deny network policies proven end-to-end, StatefulSet with headless SRV capture, ephemeral debugging on a shell-less pod, an init container DNS dependency, a projected audience token, quota and limit range with a conforming pod, a CRD instance on a pre-installed definition, and the adapter pattern.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-007",
+      "assetPath": "assets/exams/ckad/007",
+      "name": "Exam 7",
+      "category": "CKAD",
+      "description": "17-question, 100-point recalibrated exam from the Claude v2 design: Helm against a local chart repository (install with values files and a string trap, rollback to the last healthy revision after a failed rollback, override-preserving upgrades, author/lint/package/install your own chart), Kustomize with generators, both patch types and a broken-kustomization repair, CRDs from schema authoring with defaults and printer columns through fixing rejected custom resources to driving a live controller, registry build-push-deploy chains, default-deny network policies proven in both directions, a dual-fault crashloop that must be fixed without weakening security, headless SRV capture from an ephemeral container on a shell-less pod, and RBAC with a projected vault-audience token.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-008",
+      "assetPath": "assets/exams/ckad/008",
+      "name": "Exam 8",
+      "category": "CKAD",
+      "description": "20-question, 100-point mega exam blended from the dgkanatsios CKAD-exercises catalog and the lesson bank of labs 5-7: core pod work with dry-run YAML, previous-log capture and a cluster-wide listing, a three-container init/sidecar rebuild that forces delete-and-recreate, the full rollout arc with a stuck bogus image and rollback to a specific revision, kustomize overlay with a JSON6902 service-port patch, jobs with completions/parallelism/deadlines, cronjob history limits with a manual job, soft taint + toleration + nodeSelector scheduling, configmap consumed as env and volume, secrets with a projected vault-audience token and an automount-disabled pod, limitrange and quota with a captured rejection, a broken lockdown manifest that must be hardened in the file itself, readiness/liveness probe repair, liveness-probe triage across qa and production with a crashloop fix, headless SRV capture through an ephemeral container on a shell-less pod, services with a path-routed v1 Ingress, default-deny network policies proven live in both directions, Bitnami helm work with repos purged so they must be added by hand (plus a seeded pending-install release), a helm rollback paired with a wrong-storageclass PVC repair, and a Widget CRD authored from schema with defaults, status subresource and printer columns.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-009",
+      "assetPath": "assets/exams/ckad/009",
+      "name": "Exam 9",
+      "category": "CKAD",
+      "description": "17-question, 72-point CKAD practice exam: namespaces listing, deployments with requests/limits and service accounts, jobs with completions/parallelism, blue-green service repointing, service account token extraction, rolling update strategy tuning, annotation-based pod discovery with namespace move, startup probes, pod-to-deployment conversion with security contexts, previous-log capture and ephemeral debug containers, a docker build/push/run/load chain against the local registry, ingress with ingress class, pending PVC with external provisioner, ClusterIP-to-NodePort conversion, configmap volume provisioning, image pull policies with sidecars and termination grace periods, and init container content seeding.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Medium",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "ckad-010",
+      "assetPath": "assets/exams/ckad/010",
+      "name": "Exam 10",
+      "category": "CKAD",
+      "description": "17-question, 85-point CKAD practice exam: labelled ConfigMap counting and deletion, pod creation with a status command file, batch labelling and annotating pods by selector, a full Helm workflow against a local chart repository including a release stuck in pending-install, CronJob with pod and container security contexts, readiness probe, HPA apiVersion deprecation fix with memory metric, deployment rollback through revision history, service selector debugging, pod plus service exposure with curl and log capture, configmap extraction with annotation, PV/PVC binding with hostPath and deployment mounting, egress NetworkPolicy design, secret env vars and secret volume mounting, LimitRange and ResourceQuota tuning, a sidecar logging container, and kustomize canary replica rebalancing across two namespaces.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Medium",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "cka-001",
+      "assetPath": "assets/exams/cka/001",
+      "name": "Exam 11",
+      "category": "CKA",
+      "description": "Practice essential Kubernetes administrator tasks covering cluster management, networking, storage, and security",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Easy",
+      "examDurationInMinutes": 60
+    },
+    {
+      "id": "cka-002",
+      "assetPath": "assets/exams/cka/002",
+      "name": "Exam 12",
+      "category": "CKA",
+      "description": "Comprehensive lab covering advanced Kubernetes administration topics including storage, networking, security, and troubleshooting with focus on real-world scenarios, updated with the latest CKA exam curriculum changes.",
+      "warmUpTimeInSeconds": 360,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "cks-001",
+      "assetPath": "assets/exams/cks/001",
+      "name": "Exam 13",
+      "category": "CKS",
+      "description": "Practice essential Kubernetes security concepts including network policies, RBAC, supply chain security, and runtime protection",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Hard",
+      "examDurationInMinutes": 120
+    },
+    {
+      "id": "docker-001",
+      "assetPath": "assets/exams/other/001",
+      "name": "Exam 14",
+      "category": "Other",
+      "description": "Fast-paced practice lab covering Docker fundamentals including images, containers, volumes, networking, OCI, logging, and security best practices.",
+      "warmUpTimeInSeconds": 120,
+      "difficulty": "Medium",
+      "examDurationInMinutes": 90
+    },
+    {
+      "id": "helm-001",
+      "assetPath": "assets/exams/other/002",
+      "name": "Exam 15",
+      "category": "Other",
+      "description": "Comprehensive lab covering Helm basics including chart installation, repositories, customization, packaging, debugging, and advanced Helm operations for Kubernetes applications.",
+      "warmUpTimeInSeconds": 260,
+      "difficulty": "Medium",
+      "examDurationInMinutes": 90
+    }
+  ]
+}

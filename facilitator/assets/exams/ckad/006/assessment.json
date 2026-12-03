@@ -1,0 +1,677 @@
+{
+  "questions": [
+    {
+      "id": "1",
+      "namespace": "registry",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/1` there is a `Dockerfile` for a tiny busybox web server, and it is broken for production: the container would run everything as root.\nFix the Dockerfile so it runs as a non-root user: add a `USER` directive (`USER 1000` or a dedicated adduser account), keeping the same single-stage busybox base and the httpd server on port 80.\nThen build the image as `localhost:5000/myapp:v1`, push it to the local registry, and create a Deployment `app-deploy` in the `registry` namespace with 2 replicas using that image.\n\nTip: the registry is already running on localhost:5000 - build from the workspace with `docker build -t localhost:5000/myapp:v1 /opt/course/1` and then `docker push localhost:5000/myapp:v1`.\nInside a pod, a non-root process CAN still bind port 80 - the kubelet lifts the unprivileged-port restriction in every pod network namespace, so a correct `USER` is all it takes to go Ready.",
+      "concepts": [
+        "docker",
+        "non-root",
+        "registry",
+        "deployments"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "The Dockerfile at /opt/course/1/Dockerfile sets a USER directive",
+          "verificationScriptFile": "q1_s1_validate_dockerfile_user.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Image myapp:v1 is present in the local registry",
+          "verificationScriptFile": "q1_s2_validate_registry_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "Deployment app-deploy exists in registry using localhost:5000/myapp:v1 with 2 replicas",
+          "verificationScriptFile": "q1_s3_validate_deployment.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "Both app-deploy replicas are Ready",
+          "verificationScriptFile": "q1_s4_validate_replicas_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "namespace": "secfix",
+      "machineHostname": "ckad9999",
+      "question": "The pod `secure-worker` in the `secfix` namespace keeps crash looping: its entrypoint refuses to run as root (`[ \"$(id -u)\" -ne 0 ]` makes the container exit when it starts as uid 0).\nFix it by hardening the pod spec:\n- a POD-level `securityContext` with `runAsNonRoot: true`, `runAsUser: 1000`, and `seccompProfile` type `RuntimeDefault`\n- container-level `allowPrivilegeEscalation: false`\nThe securityContext of a running pod is immutable - you must DELETE the pod and recreate it from a corrected manifest. The pod must end up Running and Ready.\n\nTip: export the current spec with `kubectl get pod secure-worker -n secfix -o yaml > /opt/course/2/pod.yaml`, add the securityContext, then `kubectl delete` and `kubectl apply -f`.\n`allowPrivilegeEscalation` is a container-level field - it belongs under the container's securityContext, not the pod-level one.",
+      "concepts": [
+        "security-context",
+        "runAsNonRoot",
+        "seccomp",
+        "crashloopbackoff"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod-level securityContext sets runAsNonRoot true",
+          "verificationScriptFile": "q2_s1_validate_runasnonroot.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Pod-level securityContext sets runAsUser 1000",
+          "verificationScriptFile": "q2_s2_validate_runasuser.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Container-level securityContext sets allowPrivilegeEscalation false",
+          "verificationScriptFile": "q2_s3_validate_privilege.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Pod-level securityContext sets seccompProfile type RuntimeDefault",
+          "verificationScriptFile": "q2_s4_validate_seccomp.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "5",
+          "description": "Pod secure-worker is Running and Ready",
+          "verificationScriptFile": "q2_s5_validate_running.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "namespace": "kustgen",
+      "machineHostname": "ckad9999",
+      "question": "In `/opt/course/3` you find `config.properties` and a `README.txt` describing the task.\nCreate a `kustomization.yaml` in that directory that uses kustomize GENERATORS:\n- a `configMapGenerator` named `app-config` fed from BOTH the literal `APP_ENV=production` AND the file `config.properties`\n- a `secretGenerator` named `db-secret` fed from the literal `DB_PASS=supersecret`\nYou do NOT need to apply anything - `kubectl kustomize /opt/course/3` must render cleanly.\n\nTip: generators append a hash suffix to resource names (`app-config-<hash>`) - that is expected kustomize behavior.\nLiterals go under the `literals` list, the properties file under the `files` list.\nCheck your work with `kubectl kustomize /opt/course/3`.",
+      "concepts": [
+        "kustomize",
+        "configMapGenerator",
+        "secretGenerator"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "kustomization.yaml exists and declares configMapGenerator AND secretGenerator",
+          "verificationScriptFile": "q3_s1_validate_kustomization.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The configMapGenerator block contains the literal APP_ENV=production",
+          "verificationScriptFile": "q3_s2_validate_cm_literal.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The configMapGenerator block references config.properties",
+          "verificationScriptFile": "q3_s3_validate_cm_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The secretGenerator block contains the literal DB_PASS=supersecret",
+          "verificationScriptFile": "q3_s4_validate_secret_literal.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "kubectl kustomize /opt/course/3 renders both generated resources without errors",
+          "verificationScriptFile": "q3_s5_validate_render.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "namespace": "kustover",
+      "machineHostname": "ckad9999",
+      "question": "`/opt/course/4` is a kustomize base: `deployment.yaml` (Deployment `myapp` on image `localhost:5000/myapp:v1`, 1 replica) and a `kustomization.yaml` that only lists the resource.\nExtend `kustomization.yaml` - an `images` transformer or `patches`, both are valid - so the rendered Deployment uses image `localhost:5000/myapp:v2` and runs 3 replicas.\nThen apply it with `kubectl apply -k /opt/course/4`.\n\nTip: check the render first without touching the cluster: `kubectl kustomize /opt/course/4 | grep -E 'image:|replicas:'`.\nThe base kustomization sets no namespace - make sure the Deployment lands in `kustover` (set `namespace: kustover` in the kustomization, or apply with `-n kustover`).\nThe `myapp:v2` image does not exist in the registry - that is fine; this task is about the manifests, not pod readiness.",
+      "concepts": [
+        "kustomize",
+        "overlays",
+        "images-transformer",
+        "patches"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "kubectl kustomize renders Deployment myapp with image localhost:5000/myapp:v2",
+          "verificationScriptFile": "q4_s1_validate_render_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "The rendered output shows replicas 3",
+          "verificationScriptFile": "q4_s2_validate_render_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "Deployment myapp exists in the kustover namespace",
+          "verificationScriptFile": "q4_s3_validate_deploy_exists.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The cluster Deployment uses image localhost:5000/myapp:v2",
+          "verificationScriptFile": "q4_s4_validate_cluster_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "5",
+          "description": "The cluster Deployment runs 3 replicas",
+          "verificationScriptFile": "q4_s5_validate_cluster_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "namespace": "helm-ns",
+      "machineHostname": "ckad9999",
+      "question": "Using Helm, install the official `bitnami/nginx` chart as release `web-nginx` into the `helm-ns` namespace, with two overrides:\n- Service type `NodePort`\n- `replicaCount` 2\n\nTip: pass overrides with `--set`, for example `helm install web-nginx bitnami/nginx -n helm-ns --set service.type=NodePort --set replicaCount=2`.\nThe bitnami repository is already configured (`helm repo list` shows it).\nWatch the rollout with `kubectl -n helm-ns get pods -w` - both replicas must end up Ready.",
+      "concepts": [
+        "helm",
+        "install",
+        "values-overrides",
+        "services"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Helm release web-nginx exists in helm-ns with status deployed",
+          "verificationScriptFile": "q5_s1_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "The Service belonging to web-nginx is of type NodePort",
+          "verificationScriptFile": "q5_s2_validate_service_type.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The web-nginx Deployment has 2 ready replicas",
+          "verificationScriptFile": "q5_s3_validate_replicas_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "namespace": "helm-roll",
+      "machineHostname": "ckad9999",
+      "question": "The Helm release `web-nginx` in the `helm-roll` namespace was upgraded to a revision whose image tag (`99.99-nonexistent`) can never be pulled, and its pods are stuck.\nUse `helm history web-nginx -n helm-roll` to identify the revision that was current immediately BEFORE the broken upgrade, then roll the release back to exactly that revision. The release must end up deployed and healthy on the old image.\n\nTip: the broken upgrade is the newest entry - the good one is the revision right before it.\n`helm rollback web-nginx <revision> -n helm-roll` appends a NEW revision whose description reads `Rollback to <revision>` - a plain `kubectl rollout undo` would leave no such trail.\nConfirm with `helm history` and `kubectl -n helm-roll get pods`.",
+      "concepts": [
+        "helm",
+        "rollback",
+        "history",
+        "revisions"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Release web-nginx exists in helm-roll with status deployed",
+          "verificationScriptFile": "q6_s1_validate_release.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The release history records at least 4 revisions",
+          "verificationScriptFile": "q6_s2_validate_history.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The newest deployed revision is a rollback to the last stable revision 2",
+          "verificationScriptFile": "q6_s3_validate_rollback_target.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "The running pods use image nginx:1.26",
+          "verificationScriptFile": "q6_s4_validate_image.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "5",
+          "description": "Deployment web-nginx has 2 ready replicas",
+          "verificationScriptFile": "q6_s5_validate_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "namespace": "helm-rescue",
+      "machineHostname": "ckad9999",
+      "question": "The Helm release `broken-app` in the `helm-rescue` namespace is a mess: someone upgraded it to an image tag that cannot be pulled (`404-broken`), and then even rolled back onto that SAME broken revision, leaving the newest history entry in a failed state.\nDiagnose the mess with `helm history broken-app -n helm-rescue` and `helm get values broken-app -n helm-rescue`, then rescue the release. EITHER route is acceptable:\n- roll back to the revision that ran the good `nginx:1.25` image, OR\n- run a corrective `helm upgrade` with a working image tag.\nThe end state: the newest revision is `deployed`, the pods run a healthy nginx image, and 2 replicas are Ready.\n\nTip: `helm history` shows every revision with its status - find the one that predates the breakage.\nThe chart lives at `/opt/course/7/broken-chart`, so a corrective upgrade looks like `helm upgrade broken-app /opt/course/7/broken-chart -n helm-rescue --set image.tag=1.26`.",
+      "concepts": [
+        "helm",
+        "rollback",
+        "upgrade",
+        "history",
+        "troubleshooting"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Release broken-app exists and its newest revision is deployed",
+          "verificationScriptFile": "q7_s1_validate_release_deployed.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "The release history records at least 4 revisions",
+          "verificationScriptFile": "q7_s2_validate_history.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "The running pods use a working nginx image (1.25 or 1.26)",
+          "verificationScriptFile": "q7_s3_validate_image_healthy.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "Deployment broken-app has 2 ready replicas",
+          "verificationScriptFile": "q7_s4_validate_ready.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "namespace": "netpol-ns",
+      "machineHostname": "ckad9999",
+      "question": "The `netpol-ns` namespace hosts a frontend tier (pods labeled `role=frontend`), a backend (pods labeled `app=backend`) behind Service `backend-svc` on port 8080, and an intruder (pods labeled `role=nobody`) that must NOT reach the backend.\nLock the namespace down with two NetworkPolicies:\n1. `default-deny-ingress` - blocks ALL ingress traffic to every pod in the namespace.\n2. `allow-frontend` - allows ingress ONLY from pods labeled `role=frontend` to pods labeled `app=backend` on TCP port 8080.\n\nTip: the default-deny is a SEPARATE policy with an empty `podSelector: {}`, `policyTypes: [\"Ingress\"]`, and NO `ingress:` rules.\nProve it end to end: from a frontend pod, `kubectl exec <pod> -n netpol-ns -- wget -q -T 5 -O- http://backend-svc:8080` must succeed - the same wget from the intruder pod must fail.",
+      "concepts": [
+        "network-policy",
+        "default-deny",
+        "ingress-rules"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "NetworkPolicy default-deny-ingress exists with an empty podSelector and no ingress rules",
+          "verificationScriptFile": "q8_s1_validate_deny_ingress.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "NetworkPolicy allow-frontend permits role=frontend to app=backend on TCP 8080",
+          "verificationScriptFile": "q8_s2_validate_allow_frontend.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "A frontend pod can reach backend-svc:8080 (end-to-end)",
+          "verificationScriptFile": "q8_s3_validate_positive_flow.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "The intruder pod is blocked from backend-svc:8080 (end-to-end)",
+          "verificationScriptFile": "q8_s4_validate_negative_flow.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "namespace": "headless",
+      "machineHostname": "ckad9999",
+      "question": "Create a StatefulSet `db-ss` in the `headless` namespace: 2 replicas, image `busybox:1.36`, command `sleep infinity`, pod label `app=db`, and `serviceName: db-svc`.\nAlso create a headless Service `db-svc` in the same namespace: `clusterIP: None`, selector `app=db`, a single port 80 named `http`.\nThen capture the SRV resolution: from pod `db-ss-0`, run `nslookup -type=SRV db-svc.headless.svc.cluster.local` and save the full output to `/opt/course/9/srv.txt` on the jumphost.\n\nTip: the headless service is what gives each pod a stable DNS name like `db-ss-0.db-svc.headless.svc.cluster.local`.\nRun the lookup with `kubectl exec db-ss-0 -n headless -- nslookup -type=SRV db-svc.headless.svc.cluster.local > /opt/course/9/srv.txt` so the redirect lands on the jumphost.",
+      "concepts": [
+        "statefulset",
+        "headless-service",
+        "srv-records",
+        "dns"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "StatefulSet db-ss exists with 2 ready replicas",
+          "verificationScriptFile": "q9_s1_validate_statefulset.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "Service db-svc is headless (clusterIP None) and selects app=db",
+          "verificationScriptFile": "q9_s2_validate_headless.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "db-svc endpoints list both db-ss pod IPs",
+          "verificationScriptFile": "q9_s3_validate_endpoints.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "/opt/course/9/srv.txt exists and is not empty",
+          "verificationScriptFile": "q9_s4_validate_output_file.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "The SRV output references the db-ss pods",
+          "verificationScriptFile": "q9_s5_validate_srv_content.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "namespace": "ephemeral",
+      "machineHostname": "ckad9999",
+      "question": "The pod `shellless-app` in the `ephemeral` namespace runs an image with NO shell - `kubectl exec` cannot get you in.\nUse `kubectl debug` to attach an ephemeral `busybox:1.36` container and run a connectivity test against `kubernetes.default.svc.cluster.local` from inside the pod's network namespace (a `ping` or an `nslookup` both count).\nSave the command output to `/opt/course/10/debug-output.txt` on the jumphost.\n\nTip: `kubectl debug shellless-app -n ephemeral --image=busybox:1.36 -- nslookup kubernetes.default.svc.cluster.local` runs the test non-interactively - grab the result from the ephemeral container's logs and redirect it into the file.\nbusybox nslookup ignores resolv.conf search domains - the bare name `kubernetes.default` returns NXDOMAIN, so always query the full FQDN.\nIt is fine if the ephemeral container has already exited by the time you save the output - its spec and logs remain.",
+      "concepts": [
+        "debugging",
+        "ephemeral-containers",
+        "dns"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "shellless-app has (or had) an ephemeral container with a busybox image",
+          "verificationScriptFile": "q10_s1_validate_ephemeral.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "2",
+          "description": "/opt/course/10/debug-output.txt exists and is not empty",
+          "verificationScriptFile": "q10_s2_validate_output_file.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The output shows a successful connectivity result for kubernetes.default",
+          "verificationScriptFile": "q10_s3_validate_output_content.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "namespace": "initjob",
+      "machineHostname": "ckad9999",
+      "question": "Create a Job named `data-processor` in the `initjob` namespace whose init container waits for a DNS dependency before the work runs:\n- init container `init-wait` (image `busybox:1.36`) looping with `until nslookup db-service.initjob.svc.cluster.local; do sleep 2; done` - the Service `db-service` already exists there\n- main container `main` (image `busybox:1.36`) that prints `data-processed`\n\nThe Job must reach status `succeeded: 1`.\n\nTip: put the whole wait loop in the init container's command: `[\"sh\", \"-c\", \"until nslookup db-service.initjob.svc.cluster.local; do sleep 2; done\"]`.\nWatch it with `kubectl get job data-processor -n initjob` - the init container exits as soon as the name resolves and the main container then prints and finishes.",
+      "concepts": [
+        "init-containers",
+        "jobs",
+        "dns"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Job data-processor exists in initjob",
+          "verificationScriptFile": "q11_s1_validate_job.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The pod template declares an init container named init-wait",
+          "verificationScriptFile": "q11_s2_validate_init_container.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "init-wait's command waits for db-service DNS (nslookup loop)",
+          "verificationScriptFile": "q11_s3_validate_dns_loop.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "Job data-processor has status succeeded == 1",
+          "verificationScriptFile": "q11_s4_validate_succeeded.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "namespace": "projtoken",
+      "machineHostname": "ckad9999",
+      "question": "Create a pod named `api-client` in the `projtoken` namespace (image `busybox:1.36`, command `sleep infinity`) that mounts ONE projected volume named `api-token`:\n- source type `serviceAccountToken` with `audience: my-api-audience`, `expirationSeconds: 3600`, and `path: api-token`\n- the container mounts that volume at `mountPath: /var/run/secrets/tokens`, so the token file lands at `/var/run/secrets/tokens/api-token`\n\nTip: the projected `sources` list is what carries the audience - a plain automounted token has no custom audience.\nThe final file path is mountPath + path: `/var/run/secrets/tokens/api-token`.",
+      "concepts": [
+        "projected-volumes",
+        "serviceaccount-token",
+        "audience"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod api-client exists and is Running",
+          "verificationScriptFile": "q12_s1_validate_running.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "A projected volume carries a serviceAccountToken with audience my-api-audience",
+          "verificationScriptFile": "q12_s2_validate_audience.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The token source sets expirationSeconds 3600",
+          "verificationScriptFile": "q12_s3_validate_expiry.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "The container mounts the volume at /var/run/secrets/tokens",
+          "verificationScriptFile": "q12_s4_validate_mount.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "The mounted token decodes to a JWT payload containing my-api-audience",
+          "verificationScriptFile": "q12_s5_validate_token_payload.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "namespace": "quota-ns",
+      "machineHostname": "ckad9999",
+      "question": "In the `quota-ns` namespace, set up admission policies and then prove a plain pod still fits under them:\n1. Create a LimitRange named `quota-limits` (type `Container`) with `defaultRequest.cpu: 100m` and `default.cpu: 500m`.\n2. Create a ResourceQuota named `quota-pods` with `pods: \"5\"`.\n3. Then create a pod named `policy-check` (image `nginx:1.25`) with NO explicit resources - it must start Running, with the LimitRange injecting the defaults.\n\nTip: LimitRange defaults live under `spec.limits[]` (`default` and `defaultRequest`), the quota under `spec.hard`.\nCheck the injection with `kubectl get pod policy-check -n quota-ns -o jsonpath='{.spec.containers[0].resources}'` - it should show 100m request and 500m limit filled in for you.",
+      "concepts": [
+        "limitrange",
+        "resourcequota",
+        "default-requests",
+        "pod-scheduling"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "LimitRange quota-limits exists in quota-ns",
+          "verificationScriptFile": "q13_s1_validate_limitrange.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "The LimitRange injects a default request of cpu 100m",
+          "verificationScriptFile": "q13_s2_validate_default_request.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "The LimitRange injects a default limit of cpu 500m",
+          "verificationScriptFile": "q13_s3_validate_default_limit.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "4",
+          "description": "ResourceQuota quota-pods caps pods at 5",
+          "verificationScriptFile": "q13_s4_validate_quota.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "5",
+          "description": "Pod policy-check is Running",
+          "verificationScriptFile": "q13_s5_validate_conforming_pod.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "namespace": "backup-ns",
+      "machineHostname": "ckad9999",
+      "question": "A CRD `backups.stable.example.com` (kind `Backup`, short name `bak`) is already installed on the cluster.\nCreate a custom resource in the `backup-ns` namespace:\n- apiVersion `stable.example.com/v1`, kind `Backup`, named `daily-backup`\n- `spec.schedule: \"0 2 * * *\"`\n- `spec.retention: 7`\n\n`/opt/course/14/task.txt` spells out exactly what to create.\n\nTip: `kubectl get bak -n backup-ns` lists custom resources through the short name.\nWrite the manifest yourself (apiVersion, kind, metadata.name, and the two spec fields) and `kubectl apply -f` it.",
+      "concepts": [
+        "crd",
+        "custom-resources",
+        "manifests"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "CRD backups.stable.example.com is installed on the cluster",
+          "verificationScriptFile": "q14_s1_validate_crd.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Custom resource Backup/daily-backup exists in backup-ns",
+          "verificationScriptFile": "q14_s2_validate_instance.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "3",
+          "description": "daily-backup spec.schedule is 0 2 * * *",
+          "verificationScriptFile": "q14_s3_validate_schedule.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "daily-backup spec.retention is 7",
+          "verificationScriptFile": "q14_s4_validate_retention.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "namespace": "logadapter",
+      "machineHostname": "ckad9999",
+      "question": "Create a pod named `log-adapter` in the `logadapter` namespace demonstrating the adapter pattern - two containers sharing an `emptyDir` volume named `log-vol`:\n- container `app` (image `busybox:1.36`) running `sh -c 'while true; do date >> /logs/app.log; sleep 2; done'`\n- container `adapter` (image `busybox:1.36`) running `tail -f /logs/app.log`\n\nBoth containers must mount `log-vol` at `/logs`.\n\nTip: `emptyDir` is shared between containers of the same pod - the adapter reads what the app writes.\nVerify with `kubectl exec log-adapter -n logadapter -c adapter -- tail -3 /logs/app.log`.",
+      "concepts": [
+        "multi-container-pods",
+        "adapter-pattern",
+        "emptydir"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod log-adapter is Running",
+          "verificationScriptFile": "q15_s1_validate_running.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "2",
+          "description": "Containers named app and adapter both exist",
+          "verificationScriptFile": "q15_s2_validate_containers.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "3",
+          "description": "An emptyDir volume log-vol is declared",
+          "verificationScriptFile": "q15_s3_validate_volume.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "4",
+          "description": "Both containers mount log-vol at /logs",
+          "verificationScriptFile": "q15_s4_validate_mounts.sh",
+          "expectedOutput": "0",
+          "weightage": "2"
+        },
+        {
+          "id": "5",
+          "description": "The adapter's command tails /logs/app.log",
+          "verificationScriptFile": "q15_s5_validate_tail.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        },
+        {
+          "id": "6",
+          "description": "/logs/app.log is actually being written (non-empty inside the pod)",
+          "verificationScriptFile": "q15_s6_validate_log_written.sh",
+          "expectedOutput": "0",
+          "weightage": "1"
+        }
+      ]
+    }
+  ]
+}

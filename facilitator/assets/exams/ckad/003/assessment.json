@@ -1,0 +1,834 @@
+{
+ "questions": [
+  {
+   "id": "1",
+   "namespace": "fortune",
+   "machineHostname": "ckad9999",
+   "question": "In this task, you need to build and deploy a container image yourself.\n\nComplete the Dockerfile in `/opt/course/1/Dockerfile` so it builds the Go source in `/opt/course/1/main.go` using a multi-stage build.\nThe builder stage must use `golang:1.21` and the runtime stage must use `alpine:3.19`.\nThe runtime stage must run as a non-root user (set a `USER` directive).\n\nThen build the image, tag it `localhost:5000/fortune-app:v1`, and push it to the local registry. Docker and the registry at `localhost:5000` are available on this machine.\n\nFinally create a Deployment named `fortune-app` in the `fortune` namespace with `2` replicas using that image.\nThe program is a long-running service, so both replicas should reach `Ready`.\n\nTip: run `docker build -t localhost:5000/fortune-app:v1 .` from inside `/opt/course/1/`, then `docker push localhost:5000/fortune-app:v1`.",
+   "concepts": [
+    "docker",
+    "multi-stage-builds",
+    "non-root",
+    "deployments"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Dockerfile is a multi-stage build (at least 2 FROM stages)",
+     "verificationScriptFile": "q1_s1_validate_dockerfile_multistage.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Dockerfile sets a non-root USER directive",
+     "verificationScriptFile": "q1_s2_validate_dockerfile_user.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Deployment fortune-app uses localhost:5000/fortune-app:v1 with 2 replicas",
+     "verificationScriptFile": "q1_s3_validate_deployment.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "namespace": "gold",
+   "machineHostname": "ckad9999",
+   "question": "Create a Job named `gold-miner` in the `gold` namespace.\nIt must have an init container named `setup` running `busybox` that executes `echo init-done`.\nThe main container is named `miner`, uses `busybox`, and runs `sleep 5`.\nSet `backoffLimit: 3` and `activeDeadlineSeconds: 60`.\n\nTip: init containers live under `spec.template.spec.initContainers` (not `spec.template.spec.containers`), and the pod template must set `restartPolicy: Never` for a Job.",
+   "concepts": [
+    "jobs",
+    "init-containers",
+    "backoffLimit",
+    "activeDeadlineSeconds"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Job gold-miner is created in the gold namespace",
+     "verificationScriptFile": "q2_s1_validate_job_created.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Job has an init container named 'setup'",
+     "verificationScriptFile": "q2_s2_validate_init_container.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Job sets backoffLimit 3 and activeDeadlineSeconds 60",
+     "verificationScriptFile": "q2_s3_validate_job_policy.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "namespace": "treasure",
+   "machineHostname": "ckad9999",
+   "question": "Create a CronJob named `treasure-backup` in the `treasure` namespace.\nSchedule it to run every 5 minutes (`*/5 * * * *`).\nThe container uses `busybox` and runs `echo backup`.\nSet `concurrencyPolicy: Forbid`, `startingDeadlineSeconds: 30`, `successfulJobsHistoryLimit: 3`, and `failedJobsHistoryLimit: 1`.\n\nTip: generate the skeleton with `kubectl create cronjob treasure-backup --image=busybox --schedule=\"*/5 * * * *\" --dry-run=client -o yaml`, then edit the `spec` fields in.",
+   "concepts": [
+    "cronjobs",
+    "concurrencyPolicy",
+    "schedules"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "CronJob treasure-backup is created",
+     "verificationScriptFile": "q3_s1_validate_cronjob_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "CronJob schedule is */5 * * * *",
+     "verificationScriptFile": "q3_s2_validate_schedule.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "3",
+     "description": "CronJob sets concurrencyPolicy Forbid",
+     "verificationScriptFile": "q3_s3_validate_concurrency.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "CronJob sets successfulJobsHistoryLimit 3 and failedJobsHistoryLimit 1",
+     "verificationScriptFile": "q3_s4_validate_history_limits.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "namespace": "harvest",
+   "machineHostname": "ckad9999",
+   "question": "Create a Pod named `harvest-web` in the `harvest` namespace with two containers sharing an `emptyDir` volume:\n\n1. `main`: image `nginx:1.24`, writes logs to the shared volume at `/var/log/nginx`\n2. `adapter`: image `busybox`, tails the log file from the shared volume mounted at `/logs` and prefixes each line with `LOG:`\n\nTip: the adapter container needs a command like `[\"sh\",\"-c\",\"tail -f /logs/access.log | sed 's/^/LOG: /'\"]`.",
+   "concepts": [
+    "sidecar",
+    "adapter-pattern",
+    "emptyDir",
+    "multi-container-pods"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod harvest-web is created",
+     "verificationScriptFile": "q4_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Pod has containers 'main' and 'adapter'",
+     "verificationScriptFile": "q4_s2_validate_containers.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Pod uses a shared emptyDir volume",
+     "verificationScriptFile": "q4_s3_validate_emptydir.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Adapter container mounts the shared volume",
+     "verificationScriptFile": "q4_s4_validate_adapter_mount.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "namespace": "wealth",
+   "machineHostname": "ckad9999",
+   "question": "Install the `bitnami/nginx` chart into the `wealth` namespace as release `wealth-web`.\nUse a custom values file `/opt/course/5/values.yaml` that sets `replicaCount` to `3` and `service.type` to `ClusterIP`.\n\nTip: `helm repo add bitnami https://charts.bitnami.com/bitnami` then `helm repo update`.\nInstall with `helm install wealth-web bitnami/nginx -n wealth -f /opt/course/5/values.yaml`.\nVerify with `helm list -n wealth` and `helm get values wealth-web -n wealth`.",
+   "concepts": [
+    "helm",
+    "charts",
+    "values",
+    "install"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Helm release wealth-web exists in the wealth namespace",
+     "verificationScriptFile": "q5_s1_validate_release_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Release runs 3 replicas",
+     "verificationScriptFile": "q5_s2_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Release service type is ClusterIP",
+     "verificationScriptFile": "q5_s3_validate_service_type.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "namespace": "bounty",
+   "machineHostname": "ckad9999",
+   "question": "A Helm release `bounty-app` exists in the `bounty` namespace and is currently at revision 2 (running 2 replicas).\nRoll it back to revision 1, which was configured with 1 replica.\nVerify the deployment is back to 1 replica.\n\nTip: inspect the history with `helm history bounty-app -n bounty`.\nRoll back with `helm rollback bounty-app 1 -n bounty`.\nCheck the live result with `helm list -n bounty` and the deployment's replica count.",
+   "concepts": [
+    "helm",
+    "rollback",
+    "revisions"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Helm release bounty-app exists in the bounty namespace",
+     "verificationScriptFile": "q6_s1_validate_release_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Release rolled back to 1 replica",
+     "verificationScriptFile": "q6_s2_validate_rollback.sh",
+     "expectedOutput": "0",
+     "weightage": "3"
+    },
+    {
+     "id": "3",
+     "description": "Release history has at least 3 revisions (rollback recorded)",
+     "verificationScriptFile": "q6_s3_validate_history.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "namespace": "abundance",
+   "machineHostname": "ckad9999",
+   "question": "Create a Helm chart from scratch named `my-app` in `/opt/course/7/my-app` using `helm create`.\nCustomize the chart so that:\n\n- `replicaCount` is `2`\n- the image repository is `nginx` and the tag is `alpine`\n- the service type is `NodePort`\n\nThen install it into the `abundance` namespace as release `abundance-app`.\n\nTip: `helm create /opt/course/7/my-app` scaffolds `Chart.yaml`, `values.yaml`, and `templates/`.\nEdit `values.yaml`, then `helm install abundance-app /opt/course/7/my-app -n abundance`.\nUse `helm template` to preview the rendered manifests before installing.",
+   "concepts": [
+    "helm",
+    "create-chart",
+    "values",
+    "services"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Chart scaffold exists at /opt/course/7/my-app (Chart.yaml + templates/)",
+     "verificationScriptFile": "q7_s1_validate_chart_scaffold.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Helm release abundance-app exists",
+     "verificationScriptFile": "q7_s2_validate_release_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Release runs 2 replicas",
+     "verificationScriptFile": "q7_s3_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "Release image tag is alpine",
+     "verificationScriptFile": "q7_s4_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "5",
+     "description": "Release service type is NodePort",
+     "verificationScriptFile": "q7_s5_validate_service_type.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "namespace": "grain",
+   "machineHostname": "ckad9999",
+   "question": "A Kustomize base exists at `/opt/course/8/base/` (a Deployment `my-app` with 1 replica and image `nginx:1.24`).\nCreate a production overlay in `/opt/course/8/prod/` that:\n\n- patches the image to `nginx:1.27`\n- sets `replicas` to `4`\n- adds a common label `env=prod`\n\nThen apply the overlay to the `grain` namespace.\n\nTip: use a `patches:` entry with a strategic-merge patch for the image and replicas, and `commonLabels:` for the label.\nPreview with `kubectl kustomize /opt/course/8/prod`, then `kubectl apply -k /opt/course/8/prod -n grain`.",
+   "concepts": [
+    "kustomize",
+    "overlays",
+    "patches",
+    "labels"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment my-app exists in the grain namespace",
+     "verificationScriptFile": "q8_s1_validate_deployment_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Deployment image is nginx:1.27",
+     "verificationScriptFile": "q8_s2_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Deployment runs 4 replicas",
+     "verificationScriptFile": "q8_s3_validate_replicas.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Pod template carries label env=prod",
+     "verificationScriptFile": "q8_s4_validate_label.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "namespace": "coin",
+   "machineHostname": "ckad9999",
+   "question": "In `/opt/course/9/`, create a `kustomization.yaml` that uses:\n\n- `configMapGenerator` to create a ConfigMap named `app-config` with a literal `app.properties=color=blue`\n- `secretGenerator` to create a Secret named `app-secret` with a literal `password=coinsecret`\n- a `nameSuffix` of `-prod`\n\nApply the kustomization to the `coin` namespace.\nNote that generators append a content hash to the generated names.\n\nTip: use `kubectl kustomize /opt/course/9` to see the exact generated names and values.\nThen `kubectl apply -k /opt/course/9 -n coin`.",
+   "concepts": [
+    "kustomize",
+    "configMapGenerator",
+    "secretGenerator",
+    "nameSuffix"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Generated ConfigMap app-config-prod-<hash> exists",
+     "verificationScriptFile": "q9_s1_validate_configmap.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "ConfigMap contains app.properties=color=blue",
+     "verificationScriptFile": "q9_s2_validate_configmap_value.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Generated Secret app-secret-prod-<hash> exists",
+     "verificationScriptFile": "q9_s3_validate_secret.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Secret contains password=coinsecret",
+     "verificationScriptFile": "q9_s4_validate_secret_value.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "namespace": "prosperity",
+   "machineHostname": "ckad9999",
+   "question": "A Deployment `prosperity-app` exists in the `prosperity` namespace (3 replicas, image `nginx:1.24`).\nConfigure its update strategy to `RollingUpdate` with `maxSurge: 1` and `maxUnavailable: 0`.\nThen update the image to `nginx:1.26` and let the rollout complete.\n\nTip: use `kubectl patch deployment prosperity-app -n prosperity` to set the strategy, then `kubectl set image deployment/prosperity-app nginx=nginx:1.26 -n prosperity`.\nWatch the rollout with `kubectl rollout status deployment/prosperity-app -n prosperity`.",
+   "concepts": [
+    "deployments",
+    "rolling-update",
+    "maxSurge",
+    "maxUnavailable"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Deployment prosperity-app exists",
+     "verificationScriptFile": "q10_s1_validate_deployment_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "RollingUpdate strategy with maxSurge 1 and maxUnavailable 0",
+     "verificationScriptFile": "q10_s2_validate_strategy.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Deployment image updated to nginx:1.26",
+     "verificationScriptFile": "q10_s3_validate_image.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "namespace": "vault",
+   "machineHostname": "ckad9999",
+   "question": "A pod named `vault-pod` in the `vault` namespace is stuck in `CrashLoopBackOff`.\nDiagnose the cause and fix it so the pod runs and stays Ready.\n\nTip: use `kubectl describe pod vault-pod -n vault` and `kubectl logs vault-pod -n vault --previous`.\nYou may delete and recreate the pod, or edit it in place.",
+   "concepts": [
+    "debugging",
+    "crashloopbackoff",
+    "logs"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod vault-pod exists in the vault namespace",
+     "verificationScriptFile": "q11_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Pod is in Running phase",
+     "verificationScriptFile": "q11_s2_validate_pod_running.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Pod container is Ready",
+     "verificationScriptFile": "q11_s3_validate_pod_ready.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "namespace": "mint",
+   "machineHostname": "ckad9999",
+   "question": "Create a Pod named `mint-app` in the `mint` namespace using `nginx:1.24` with all three probes:\n\n- a `livenessProbe` using `httpGet` on path `/` port `80`\n- a `readinessProbe` using `httpGet` on path `/` port `80`\n- a `startupProbe` using `httpGet` on path `/` port `80` with `failureThreshold: 30`\n\nTip: probes live under each container's spec.\n`kubectl run mint-app --image=nginx:1.24 -n mint --dry-run=client -o yaml` gives a starting point to edit.",
+   "concepts": [
+    "probes",
+    "liveness",
+    "readiness",
+    "startup"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod mint-app exists",
+     "verificationScriptFile": "q12_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Liveness probe uses httpGet on port 80",
+     "verificationScriptFile": "q12_s2_validate_liveness.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Readiness probe is configured",
+     "verificationScriptFile": "q12_s3_validate_readiness.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "Startup probe is configured",
+     "verificationScriptFile": "q12_s4_validate_startup.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "namespace": "silver",
+   "machineHostname": "ckad9999",
+   "question": "Use an ephemeral debug container to troubleshoot `silver-app` in the `silver` namespace.\nAttach a `busybox` ephemeral container and run `nslookup kubernetes.default.svc.cluster.local`.\nSave the output to `/opt/course/13/dns.txt`.\n\nTip: `kubectl debug silver-app --image=busybox -n silver -- nslookup kubernetes.default.svc.cluster.local` adds an ephemeral container.\nIts output lands in that container's logs, so capture it with `kubectl logs silver-app -n silver -c <ephemeral-container-name>`.",
+   "concepts": [
+    "debugging",
+    "ephemeral-containers",
+    "dns"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "DNS output file /opt/course/13/dns.txt exists and is not empty",
+     "verificationScriptFile": "q13_s1_validate_output_file.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Output file contains the kubernetes DNS answer",
+     "verificationScriptFile": "q13_s2_validate_output_content.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "An ephemeral container was attached to silver-app",
+     "verificationScriptFile": "q13_s3_validate_ephemeral.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "namespace": "silk",
+   "machineHostname": "ckad9999",
+   "question": "Create a ServiceAccount named `silk-reader` in `silk`.\nCreate a Role named `config-reader` that allows `get`, `list`, and `watch` on `configmaps` and `secrets`.\nCreate a RoleBinding named `silk-binding` that binds `config-reader` to the `silk-reader` ServiceAccount.\n\nTip: `kubectl create role config-reader --verb=get,list,watch --resource=configmaps,secrets -n silk` and `kubectl create rolebinding silk-binding --role=config-reader --serviceaccount=silk:silk-reader -n silk`.",
+   "concepts": [
+    "rbac",
+    "serviceaccount",
+    "role",
+    "rolebinding"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "ServiceAccount silk-reader exists",
+     "verificationScriptFile": "q14_s1_validate_serviceaccount.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Role config-reader allows get/list/watch on configmaps and secrets",
+     "verificationScriptFile": "q14_s2_validate_role.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "RoleBinding silk-binding binds config-reader to silk-reader",
+     "verificationScriptFile": "q14_s3_validate_rolebinding.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "namespace": "jewel",
+   "machineHostname": "ckad9999",
+   "question": "Create a Pod named `jewel-pod` in the `jewel` namespace using `nginx`.\nOn the container, set a security context with:\n\n- `runAsNonRoot: true` and `runAsUser: 1000`\n- `allowPrivilegeEscalation: false`\n- capabilities `drop: [\"ALL\"]` and `add: [\"NET_BIND_SERVICE\"]`\n- `seccompProfile` of type `RuntimeDefault`\n\nTip: all of these fields belong under `spec.containers[0].securityContext`.\nDrop `ALL` first, then add `NET_BIND_SERVICE` so nginx can still bind port 80.",
+   "concepts": [
+    "security-context",
+    "seccomp",
+    "capabilities",
+    "non-root"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Pod jewel-pod exists",
+     "verificationScriptFile": "q15_s1_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Container runs as non-root with runAsUser 1000",
+     "verificationScriptFile": "q15_s2_validate_nonroot.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "3",
+     "description": "allowPrivilegeEscalation is false",
+     "verificationScriptFile": "q15_s3_validate_privilege.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "Capabilities drop ALL and add NET_BIND_SERVICE",
+     "verificationScriptFile": "q15_s4_validate_capabilities.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "5",
+     "description": "seccompProfile type is RuntimeDefault",
+     "verificationScriptFile": "q15_s5_validate_seccomp.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "namespace": "crown",
+   "machineHostname": "ckad9999",
+   "question": "Create a Secret named `crown-cred` in `crown` of type `Opaque` with a key `token` set to `supersecret`.\nCreate a Pod named `crown-app` in `crown` using `nginx` that:\n\n- mounts the Secret at `/etc/creds` (read-only)\n- uses a projected volume to mount the ServiceAccount token at `/var/run/secrets/tokens` with `audience: crown-aud`\n\nTip: a projected volume can hold both the Secret and a `serviceAccountToken` source.\nUse `kubectl get pod crown-app -n crown -o yaml` to confirm both mounts.",
+   "concepts": [
+    "secrets",
+    "projected-volumes",
+    "serviceaccount-token"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Secret crown-cred has token=supersecret",
+     "verificationScriptFile": "q16_s1_validate_secret.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Pod crown-app exists",
+     "verificationScriptFile": "q16_s2_validate_pod_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "Secret crown-cred is mounted at /etc/creds",
+     "verificationScriptFile": "q16_s3_validate_secret_mount.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Projected volume mounts a serviceAccountToken with audience crown-aud",
+     "verificationScriptFile": "q16_s4_validate_projected_token.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "namespace": "throne",
+   "machineHostname": "ckad9999",
+   "question": "Create a LimitRange named `throne-limits` in `throne` with a default CPU request of `200m` and default CPU limit of `500m`.\nCreate a ResourceQuota named `throne-quota` in `throne` limiting the namespace to 4 pods.\n\nTip: LimitRange `limits[].default` and `defaultRequest` take effect on new pods without explicit requests.\nThe ResourceQuota `hard` map uses `pods: \"4\"`.",
+   "concepts": [
+    "limitrange",
+    "resourcequota",
+    "resource-management"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "LimitRange throne-limits exists",
+     "verificationScriptFile": "q17_s1_validate_limitrange.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "LimitRange default CPU limit is 500m",
+     "verificationScriptFile": "q17_s2_validate_limitrange_cpu.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "3",
+     "description": "ResourceQuota throne-quota exists",
+     "verificationScriptFile": "q17_s3_validate_quota.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "ResourceQuota limits pods to 4",
+     "verificationScriptFile": "q17_s4_validate_quota_pods.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "namespace": "merchant",
+   "machineHostname": "ckad9999",
+   "question": "In the `merchant` namespace, create a default deny-all ingress NetworkPolicy.\nThen create a NetworkPolicy named `allow-api` that allows ingress to pods labeled `app=api` only from pods labeled `app=web` on TCP port 80.\n\nTip: a NetworkPolicy with `podSelector: {}` and no `ingress` rules denies all ingress by default.\nMake sure both policies select their pods correctly.",
+   "concepts": [
+    "network-policy",
+    "default-deny",
+    "ingress-rules"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Default deny-all ingress NetworkPolicy exists",
+     "verificationScriptFile": "q18_s1_validate_default_deny.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "NetworkPolicy allow-api exists",
+     "verificationScriptFile": "q18_s2_validate_allow_api_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "3",
+     "description": "allow-api targets pods labeled app=api",
+     "verificationScriptFile": "q18_s3_validate_pod_selector.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "4",
+     "description": "allow-api allows ingress from app=web on TCP port 80",
+     "verificationScriptFile": "q18_s4_validate_ingress_rule.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "19",
+   "namespace": "ledger",
+   "machineHostname": "ckad9999",
+   "question": "Create a NetworkPolicy named `ledger-egress` in the `ledger` namespace.\nIt must apply to pods labeled `app=ledger` and allow egress only to `10.0.0.0/8`, excepting `10.0.0.0/16`.\n\nTip: use `egress[].to[].ipBlock` with both `cidr` and `except`.\nAdd `Egress` to `spec.policyTypes`.",
+   "concepts": [
+    "network-policy",
+    "egress",
+    "ipBlock"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "NetworkPolicy ledger-egress exists",
+     "verificationScriptFile": "q19_s1_validate_policy_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "policyTypes includes Egress",
+     "verificationScriptFile": "q19_s2_validate_policy_types.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "3",
+     "description": "ipBlock cidr is 10.0.0.0/8",
+     "verificationScriptFile": "q19_s3_validate_cidr.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "ipBlock except includes 10.0.0.0/16",
+     "verificationScriptFile": "q19_s4_validate_except.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "20",
+   "namespace": "purse",
+   "machineHostname": "ckad9999",
+   "question": "Create an Ingress named `purse-ing` in the `purse` namespace.\nThe services `api-svc` (port 8080) and `web-svc` (port 80) already exist.\nRoute:\n\n- host `purse.example.com`, path `/api` (prefix) to `api-svc` on port `8080`\n- host `purse.example.com`, path `/web` (prefix) to `web-svc` on port `80`\n\nTip: use `pathType: Prefix` for both rules.\nThe same host can appear in two `rules` entries, or one entry with two `paths`.",
+   "concepts": [
+    "ingress",
+    "path-routing",
+    "services"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Ingress purse-ing exists",
+     "verificationScriptFile": "q20_s1_validate_ingress_exists.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Ingress host is purse.example.com",
+     "verificationScriptFile": "q20_s2_validate_host.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "3",
+     "description": "Path /api routes to api-svc on port 8080",
+     "verificationScriptFile": "q20_s3_validate_api_path.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Path /web routes to web-svc on port 80",
+     "verificationScriptFile": "q20_s4_validate_web_path.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "namespace": "savings",
+   "machineHostname": "ckad9999",
+   "question": "A Deployment `savings-api` (2 replicas, labeled `app=savings-api`) already exists in `savings`.\nCreate a headless Service named `savings-headless` in `savings` selecting `app=savings-api` on port 80 (set `clusterIP: None`).\nThen create a Pod named `dns-test` using `busybox` and run `nslookup -type=SRV savings-headless.savings.svc.cluster.local` from inside it, saving the output to `/opt/course/21/srv.txt`.\n\nTip: a headless service sets `spec.clusterIP: None`, which makes Kubernetes return pod IPs instead of a virtual IP.\nUse `kubectl exec dns-test -n savings -- nslookup -type=SRV savings-headless.savings.svc.cluster.local`.",
+   "concepts": [
+    "headless-service",
+    "dns",
+    "srv-records"
+   ],
+   "verification": [
+    {
+     "id": "1",
+     "description": "Headless Service savings-headless exists with clusterIP None",
+     "verificationScriptFile": "q21_s1_validate_headless_service.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "2",
+     "description": "Service selects app=savings-api",
+     "verificationScriptFile": "q21_s2_validate_selector.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    },
+    {
+     "id": "3",
+     "description": "SRV lookup output file /opt/course/21/srv.txt exists and is not empty",
+     "verificationScriptFile": "q21_s3_validate_output_file.sh",
+     "expectedOutput": "0",
+     "weightage": "2"
+    },
+    {
+     "id": "4",
+     "description": "Output file references savings-headless",
+     "verificationScriptFile": "q21_s4_validate_output_content.sh",
+     "expectedOutput": "0",
+     "weightage": "1"
+    }
+   ]
+  }
+ ]
+}

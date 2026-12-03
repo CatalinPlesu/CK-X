@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# Setup for Question 9: settings file for the custom-key ConfigMap drill.
+
+NS=q09
+
+if kubectl get namespace $NS &> /dev/null; then
+    kubectl delete namespace $NS --ignore-not-found=true --wait=true --timeout=60s
+    for i in $(seq 1 30); do
+        kubectl get namespace $NS &> /dev/null || break
+        sleep 2
+    done
+fi
+kubectl create namespace $NS
+
+docker exec minikube crictl pull docker.io/library/nginx:1.27-alpine > /dev/null 2>&1 || true
+
+rm -rf /opt/course/9
+mkdir -p /opt/course/9/out
+
+printf 'maintenance\n' > /opt/course/9/settings.conf
+
+echo "Setup complete for Question 9: environment ready in namespace 'q09'"
+exit 0

@@ -1,0 +1,802 @@
+{
+  "questions": [
+    {
+      "id": "1",
+      "namespace": "pine-project1",
+      "machineHostname": "ckad8888",
+      "question": "Some manual ConfigMap housekeeping is up:\n\n- In Namespace pine-project1, count the ConfigMaps with label purpose=cache and write that number to /course/1/cf-count\n- In Namespace pine-project2, delete all ConfigMaps with label purpose=expired",
+      "concepts": [
+        "configmaps",
+        "labels",
+        "selectors"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "File /course/1/cf-count contains correct count",
+          "verificationScriptFile": "q1_s1_validate_cf_count.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "All purpose=expired ConfigMaps deleted in pine-project2",
+          "verificationScriptFile": "q1_s2_validate_expired_deleted.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Non-expired ConfigMaps in pine-project2 still present",
+          "verificationScriptFile": "q1_s3_validate_others_kept.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "namespace": "default",
+      "machineHostname": "ckad8888",
+      "question": "Create a Pod pod1 of image httpd:2-alpine in Namespace default. The container should be named pod1-container.\n\nAlso write a kubectl command that outputs the Pod's status to /course/2/pod1-status-command.sh.",
+      "concepts": [
+        "pods",
+        "kubectl"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod is running",
+          "verificationScriptFile": "q2_s1_validate_pod_running.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Pod has single container",
+          "verificationScriptFile": "q2_s2_validate_single_container.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Container has correct name",
+          "verificationScriptFile": "q2_s3_validate_container_name.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Container has correct image",
+          "verificationScriptFile": "q2_s4_validate_container_image.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "File /course/2/pod1-status-command.sh uses kubectl",
+          "verificationScriptFile": "q2_s5_validate_status_command.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "namespace": "oak",
+      "machineHostname": "ckad8888",
+      "question": "In Namespace oak:\n\n- Add the label protected: true to all Pods with an existing label type: worker or type: runner\n- Then add the annotation protected: do not delete this pod to all Pods with the new protected: true label",
+      "concepts": [
+        "labels",
+        "annotations"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pods with label type=runner have new labels",
+          "verificationScriptFile": "q3_s1_validate_protected_label.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Pods with label protected=true have annotation",
+          "verificationScriptFile": "q3_s2_validate_protected_annotation.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Pods with type test or messenger do not have the protected label",
+          "verificationScriptFile": "q3_s3_validate_unrelated_pods.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "namespace": "birch",
+      "machineHostname": "ckad8888",
+      "question": "Team Birch needs some Helm operations performed in Namespace birch:\n\n- Delete release internal-issue-report-apiv1\n- Upgrade release internal-issue-report-apiv2 to any newer version of chart examcharts/nginx available\n- Install a new release internal-issue-report-apache of chart examcharts/apache. The Deployment should have two replicas, set these via Helm-values during install\n- There seems to be a broken release, stuck in pending-install state. Find it and delete it",
+      "concepts": [
+        "helm"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Deleted Helm release internal-issue-report-apiv1",
+          "verificationScriptFile": "q4_s1_validate_apiv1_deleted.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Upgraded Helm release internal-issue-report-apiv2",
+          "verificationScriptFile": "q4_s2_validate_apiv2_upgraded.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Installed Helm release internal-issue-report-apache",
+          "verificationScriptFile": "q4_s3_validate_apache_installed.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Helm release internal-issue-report-apache has two replicas",
+          "verificationScriptFile": "q4_s4_validate_apache_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "Deleted broken Helm release",
+          "verificationScriptFile": "q4_s5_validate_broken_deleted.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "namespace": "aspen",
+      "machineHostname": "ckad8888",
+      "question": "Team Aspen needs a periodic heartbeat in Namespace aspen. Create a CronJob aspen-beat:\n\n- Runs every 2 minutes\n- Container name beat with image bash:5\n- Container command sh -c 'echo \"beat $(date)\"'\n\nSecurity Context Pod level:\n\n- runAsNonRoot: true\n- runAsUser: 1000\n\nSecurity Context container level:\n\n- allowPrivilegeEscalation: false\n- readOnlyRootFilesystem: true",
+      "concepts": [
+        "cronjob",
+        "security-context"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "CronJob aspen-beat created with correct schedule",
+          "verificationScriptFile": "q5_s1_validate_cronjob_schedule.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Container named beat with correct image",
+          "verificationScriptFile": "q5_s2_validate_container.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Pod securityContext sets runAsNonRoot and runAsUser",
+          "verificationScriptFile": "q5_s3_validate_pod_securitycontext.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Container securityContext sets allowPrivilegeEscalation and readOnlyRootFilesystem",
+          "verificationScriptFile": "q5_s4_validate_container_securitycontext.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "At least one Job has succeeded",
+          "verificationScriptFile": "q5_s5_validate_job_succeeded.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "namespace": "default",
+      "machineHostname": "ckad8888",
+      "question": "Create a single Pod named pod6 in Namespace default of image busybox:1 running command touch /tmp/ready && sleep 1d.\n\nAdd a readiness-probe executing cat /tmp/ready with initial delay of 5 seconds and period of 10 seconds.",
+      "concepts": [
+        "readiness-probe"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Pod is running",
+          "verificationScriptFile": "q6_s1_validate_pod_running.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Pod has single container",
+          "verificationScriptFile": "q6_s2_validate_single_container.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Container has correct image",
+          "verificationScriptFile": "q6_s3_validate_pod6.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "ReadinessProbe has correct initialDelaySeconds",
+          "verificationScriptFile": "q6_s4_validate_probe_delay.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "ReadinessProbe has correct periodSeconds",
+          "verificationScriptFile": "q6_s5_validate_probe_period.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "namespace": "cherry",
+      "machineHostname": "ckad8888",
+      "question": "A HorizontalPodAutoscaler YAML has been placed at /course/7/hpa.yaml to autoscale the existing Deployment cherry-app in Namespace cherry. But its apiVersion is no longer accepted by this cluster.\n\n- Fix the deprecation issue\n- Set minReplicas to 2 and maxReplicas to 5\n- Scale on memory utilization with target average 80 (in addition to CPU)\n\nThen apply the HPA.",
+      "concepts": [
+        "hpa",
+        "api-deprecation"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "HPA yaml uses apiVersion autoscaling/v2",
+          "verificationScriptFile": "q7_s1_validate_hpa_apiversion.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "HPA minReplicas 2 and maxReplicas 5",
+          "verificationScriptFile": "q7_s2_validate_hpa_bounds.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "HPA memory metric with averageUtilization 80 while keeping cpu 50",
+          "verificationScriptFile": "q7_s3_validate_hpa_memory.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "HPA hpa-cherry applied live with the fixed spec",
+          "verificationScriptFile": "q7_s4_validate_hpa_applied.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "namespace": "aspen",
+      "machineHostname": "ckad8888",
+      "question": "Deployment api-new-c32 in Namespace aspen has a recent update that never came online. Check the Deployment history, find a working revision, and rollback to it.",
+      "concepts": [
+        "deployment",
+        "rollouts"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Container has correct image",
+          "verificationScriptFile": "q8_s1_validate_image_rolled_back.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Deployment has 3 replicas",
+          "verificationScriptFile": "q8_s2_validate_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Deployment has 3 up-to-date replicas",
+          "verificationScriptFile": "q8_s3_validate_updated.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Rollout has been made",
+          "verificationScriptFile": "q8_s4_validate_deployment_ready.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "namespace": "pine",
+      "machineHostname": "ckad8888",
+      "question": "In Namespace pine the ClusterIP Service manager-api-svc should expose the Pods of Deployment manager-api-deployment, but isn't reachable. Find and fix the misconfiguration.\n\nYou can verify for example with kubectl port-forward and curl against the Service, or from another Pod via manager-api-svc.pine:4444.",
+      "concepts": [
+        "services",
+        "debugging"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Service has correct selector",
+          "verificationScriptFile": "q9_s1_validate_svc_selector.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Service has Pods as Endpoints",
+          "verificationScriptFile": "q9_s2_validate_svc_endpoints.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "namespace": "elm",
+      "machineHostname": "ckad8888",
+      "question": "In Namespace elm:\n\n- Create a Pod project-plt-6cc-api of image nginx:1-alpine with label project: plt-6cc-api\n- Then create a ClusterIP Service project-plt-6cc-svc exposing it on port 3333 to container port 80\n- Then curl the Service and write the response to /course/10/service_test.html\n- Also write the Pod's logs (showing the request) to /course/10/service_test.log",
+      "concepts": [
+        "services",
+        "logs"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Service type ClusterIP exists",
+          "verificationScriptFile": "q10_s1_validate_svc_type.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Service has correct selector",
+          "verificationScriptFile": "q10_s2_validate_svc_selector.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Service has correct port",
+          "verificationScriptFile": "q10_s3_validate_svc_port.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Pod exists",
+          "verificationScriptFile": "q10_s4_validate_pod_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "Pod is running",
+          "verificationScriptFile": "q10_s5_validate_pod_running.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "6",
+          "description": "Pod has correct container image",
+          "verificationScriptFile": "q10_s6_validate_pod_image.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "7",
+          "description": "Pod has correct label",
+          "verificationScriptFile": "q10_s7_validate_pod_label.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "8",
+          "description": "File /course/10/service_test.html valid",
+          "verificationScriptFile": "q10_s8_validate_html.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "9",
+          "description": "File /course/10/service_test.log valid",
+          "verificationScriptFile": "q10_s9_validate_log.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "namespace": "walnut",
+      "machineHostname": "ckad8888",
+      "question": "Deployment walnut-app in Namespace walnut has hardcoded env vars GREETING and TARGET. Move them into a ConfigMap:\n\n- Create ConfigMap walnut-config with keys greeting and target using the existing values\n- Add the annotation exam.dojo/team: walnut to the ConfigMap\n- Update the Deployment to read the env vars from the ConfigMap",
+      "concepts": [
+        "configmaps",
+        "annotations"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "ConfigMap walnut-config has correct keys",
+          "verificationScriptFile": "q11_s1_validate_configmap.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "ConfigMap walnut-config has annotation exam.dojo/team=walnut",
+          "verificationScriptFile": "q11_s2_validate_annotation.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Deployment walnut-app exposes both ConfigMap keys as env vars",
+          "verificationScriptFile": "q11_s3_validate_env_refs.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Deployment walnut-app has a ready replica serving the greeting",
+          "verificationScriptFile": "q11_s4_validate_app_serving.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "namespace": "maple",
+      "machineHostname": "ckad8888",
+      "question": "Create the following, all in Namespace maple (except the cluster-wide PV):\n\n- PersistentVolume maple-project-mapleflower-pv: capacity 2Gi, accessMode ReadWriteOnce, hostPath /Volumes/Data, no storageClassName\n- PersistentVolumeClaim maple-project-mapleflower-pvc: request 2Gi, accessMode ReadWriteOnce, no storageClassName. Should bind to the PV\n- Deployment project-mapleflower: image httpd:2-alpine, mount the volume at /tmp/project-data",
+      "concepts": [
+        "storage",
+        "pv",
+        "pvc",
+        "pod-volumes"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "PersistentVolume exists",
+          "verificationScriptFile": "q12_s1_validate_pv_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "PersistentVolume correctly defined",
+          "verificationScriptFile": "q12_s2_validate_pv.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "PersistentVolumeClaim exists",
+          "verificationScriptFile": "q12_s3_validate_pvc_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "PersistentVolumeClaim correctly defined",
+          "verificationScriptFile": "q12_s4_validate_pvc.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "Deployment exists",
+          "verificationScriptFile": "q12_s5_validate_deployment_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "6",
+          "description": "Deployment container mounts volume",
+          "verificationScriptFile": "q12_s6_validate_deployment_mount.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "namespace": "cedar",
+      "machineHostname": "ckad8888",
+      "question": "In Namespace cedar two Deployments api and frontend are exposed via Services.\n\nCreate a NetworkPolicy np1 that restricts egress from frontend:\n\n- Allow traffic to api Pods\n- Allow port 53 for DNS\n\nVerify from a Pod of Deployment frontend:\n\n- curl api:2222 should still succeed\n- Everything else should be blocked by the policy",
+      "concepts": [
+        "networkpolicies"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "NetworkPolicy exists",
+          "verificationScriptFile": "q13_s1_validate_np1_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Deployments api and frontend exist with replicas ready",
+          "verificationScriptFile": "q13_s2_validate_deployments_ready.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "NetworkPolicy np1 egress allows traffic to api Pods",
+          "verificationScriptFile": "q13_s3_validate_np1_api_egress.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "NetworkPolicy np1 allows DNS port 53 UDP and TCP",
+          "verificationScriptFile": "q13_s4_validate_np1_dns.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "A frontend Pod can reach api",
+          "verificationScriptFile": "q13_s5_validate_api_reachable.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "namespace": "willow",
+      "machineHostname": "ckad8888",
+      "question": "Modify the existing Pod secret-handler in Namespace willow (YAML at /course/14/secret-handler.yaml). Save your changes under /course/14/secret-handler-new.yaml.\n\n- Create Secret secret1 with user=test and pass=pwd. Expose its values in the Pod as env vars SECRET1_USER and SECRET1_PASS\n- Create Secret secret2 from /course/14/secret2.yaml and mount it in the Pod at /tmp/secret2\n\nBoth Secrets should only exist in Namespace willow.",
+      "concepts": [
+        "secrets"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Secret secret1 exists",
+          "verificationScriptFile": "q14_s1_validate_secret1_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Secret secret1 correctly defined",
+          "verificationScriptFile": "q14_s2_validate_secret1_defined.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Secret secret2 exists",
+          "verificationScriptFile": "q14_s3_validate_secret2_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Pod has secret2 volume",
+          "verificationScriptFile": "q14_s4_validate_secret2_volume.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "Pod container mounts secret2 volume",
+          "verificationScriptFile": "q14_s5_validate_secret2_mount.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "6",
+          "description": "Pod container ready",
+          "verificationScriptFile": "q14_s6_validate_pod_ready.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "7",
+          "description": "Pod container has secret1 envs",
+          "verificationScriptFile": "q14_s7_validate_secret1_envs.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "8",
+          "description": "File /course/14/secret-handler-new.yaml exists",
+          "verificationScriptFile": "q14_s8_validate_new_yaml.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "namespace": "cedar-limited",
+      "machineHostname": "ckad8888",
+      "question": "Deployment reporter runs in Namespace cedar-limited, a tightly-constrained Namespace.\n\n- Scale the Deployment to 4 replicas\n- Double the container cpu and memory requests and limits\n- Adjust any container level resource limitations to the exact amount these Pods can request\n- Adjust the max Namespace resource limitations so that exactly 5 Pods could run",
+      "concepts": [
+        "resourcequota",
+        "limitrange"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Deployment reporter has 4 replicas",
+          "verificationScriptFile": "q15_s1_validate_replicas.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Container requests and limits are cpu=40m, memory=40Mi",
+          "verificationScriptFile": "q15_s2_validate_container_resources.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "4 reporter Pods are Running",
+          "verificationScriptFile": "q15_s3_validate_pods_running.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "LimitRange Container max is cpu=40m, memory=40Mi",
+          "verificationScriptFile": "q15_s4_validate_limitrange.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "ResourceQuota requests.cpu=200m, requests.memory=200Mi",
+          "verificationScriptFile": "q15_s5_validate_quota.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "namespace": "fir",
+      "machineHostname": "ckad8888",
+      "question": "In Namespace fir, Deployment cleaner has a container cleaner-con writing logs to cleaner.log on a shared volume. The YAML is at /course/16/cleaner.yaml.\n\nAdd a sidecar container logger-con (image busybox:1) that mounts the same volume and tails cleaner.log to stdout so it's visible via kubectl logs.\n\nSave your changes under /course/16/cleaner-new.yaml and make sure the Deployment is running.",
+      "concepts": [
+        "sidecar-containers",
+        "logging"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "Deployment has new logger sidecar container",
+          "verificationScriptFile": "q16_s1_validate_sidecar_container.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "Sidecar container is initContainer with RestartPolicy=Always",
+          "verificationScriptFile": "q16_s2_validate_sidecar_restartpolicy.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "Deployment has two ready replicas",
+          "verificationScriptFile": "q16_s3_validate_deployment_running.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "Deployment logger container correct image",
+          "verificationScriptFile": "q16_s4_validate_sidecar_image.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "Deployment logger container correct volumeMount",
+          "verificationScriptFile": "q16_s5_validate_sidecar_mount.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "6",
+          "description": "File /course/16/cleaner-new.yaml exists",
+          "verificationScriptFile": "q16_s6_validate_new_yaml_exists.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "namespace": "tea-one",
+      "machineHostname": "ckad8888",
+      "question": "Namespaces tea-one and tea-two host separate canary deployments managed via Kustomize. Update both Kustomize configurations and apply them so the live state matches. Totals are the sum of current + canary Pods:\n\n- /course/17/tea-one/:\n  - 4 total Pods\n  - 0% traffic to canary (errors reported, full rollback)\n  - Verify with curl -s http://one.tea.local:30020\n- /course/17/tea-two/:\n  - 10 total Pods\n  - 20% traffic to canary\n  - Make changes in the prod overlay\n  - Verify with curl -s http://two.tea.local:30030\n\nAdjust only the Deployments, do not modify the Services.",
+      "concepts": [
+        "canary",
+        "kustomize"
+      ],
+      "verification": [
+        {
+          "id": "1",
+          "description": "tea-one Deployment current has 4 replicas",
+          "verificationScriptFile": "q17_s1_validate_tea_one_current.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "2",
+          "description": "tea-one Deployment canary has 0 replicas",
+          "verificationScriptFile": "q17_s2_validate_tea_one_canary.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "3",
+          "description": "tea-one Kustomize configuration diff shows nothing",
+          "verificationScriptFile": "q17_s3_validate_tea_one_diff.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "4",
+          "description": "tea-two Deployment current has 8 replicas",
+          "verificationScriptFile": "q17_s4_validate_tea_two_current.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "5",
+          "description": "tea-two Deployment canary has 2 replicas",
+          "verificationScriptFile": "q17_s5_validate_tea_two_canary.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        },
+        {
+          "id": "6",
+          "description": "tea-two Kustomize configuration diff shows nothing",
+          "verificationScriptFile": "q17_s6_validate_tea_two_diff.sh",
+          "expectedOutput": "0",
+          "weightage": 1
+        }
+      ]
+    }
+  ]
+}
