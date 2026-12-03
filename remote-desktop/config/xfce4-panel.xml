@@ -63,7 +63,7 @@
       <property name="mode" type="uint" value="2"/>
       <property name="digital-format" type="string" value="%H:%M"/>
     </property>
-    <!-- Dock launchers: File Explorer, Terminal, Web Browser, VSCodium -->
+    <!-- Dock launchers: File Explorer, Terminal, Web Browser, Mousepad -->
     <property name="plugin-8" type="string" value="launcher">
       <property name="items" type="array">
         <value type="string" value="thunar.desktop"/>
@@ -81,7 +81,7 @@
     </property>
     <property name="plugin-11" type="string" value="launcher">
       <property name="items" type="array">
-        <value type="string" value="vscodium.desktop"/>
+        <value type="string" value="mousepad.desktop"/>
       </property>
     </property>
   </property>

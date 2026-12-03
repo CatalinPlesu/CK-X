@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Mousepad
+Comment=Simple Xfce text editor
+GenericName=Text Editor
+Exec=/usr/local/bin/mousepad-editor %F
+Icon=org.xfce.mousepad
+Type=Application
+StartupNotify=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;
+Terminal=false
