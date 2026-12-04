@@ -252,6 +252,17 @@ prepare_from_scripts() {
 
 if [ -d /tmp/exam-assets/manifests ]; then
   prepare_from_manifests
+  if [ "$SETUP_FAILURES" -gt 0 ]; then
+    # The wipe is asynchronous; a stale object from the previous session can
+    # still be visible to the first dry-run while its namespace is being torn
+    # down. Everything above is idempotent, so settle and retry exactly once.
+    log "Settling 15s and retrying the manifest preparation once"
+    sleep 15
+    force_finalize_terminating_namespaces
+    SETUP_FAILURES=0
+    FAILED_STEPS=""
+    prepare_from_manifests
+  fi
 else
   prepare_from_scripts
 fi

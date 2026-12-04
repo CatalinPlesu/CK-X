@@ -23,7 +23,7 @@ spec:
         - -c
         args:
         - |
-          echo "\$GREETING \$TARGET" > /usr/share/nginx/html/index.html
+          echo "$GREETING $TARGET" > /usr/share/nginx/html/index.html
           exec nginx -g 'daemon off;'
         env:
         - name: GREETING
