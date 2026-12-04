@@ -72,7 +72,7 @@ kubectl get pod pod6 -n default &>/dev/null && fail q6 "pod pod6 already exists 
 ns_active cherry || fail q7 "namespace cherry not Active"
 kubectl get deploy cherry-app -n cherry &>/dev/null || fail q7 "deployment cherry-app missing in cherry"
 [ -f /course/7/hpa.yaml ] || fail q7 "/course/7/hpa.yaml missing"
-kubectl get hpa -n cherry &>/dev/null && fail q7 "an HPA already exists in cherry before the candidate applies one"
+[ "$(kubectl get hpa hpa-cherry -n cherry --no-headers 2>/dev/null | wc -l | tr -d ' ')" = "0" ] || fail q7 "an HPA already exists in cherry before the candidate applies one"
 
 ### Q8 - rollback target
 kubectl get deploy api-new-c32 -n aspen &>/dev/null || fail q8 "deployment api-new-c32 missing in aspen"

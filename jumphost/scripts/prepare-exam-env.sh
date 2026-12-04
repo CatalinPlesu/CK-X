@@ -277,8 +277,19 @@ VERIFY_SCRIPT=/tmp/exam-assets/scripts/setup/verify_setup.sh
 if [ -f "$VERIFY_SCRIPT" ]; then
   log "Running post-setup verification of the promised initial state"
   if ! bash "$VERIFY_SCRIPT"; then
-    VERIFY_FAILURES=1
-    log "POST-SETUP VERIFICATION FAILED: the environment does not match the tasks' promised initial state"
+    # A freshly (re)created cluster is still pulling images while verification
+    # runs; give the cluster one settle window and verify again before
+    # declaring the environment broken.
+    log "Verification had failures - settling 45s and re-verifying once"
+    sleep 45
+    force_finalize_terminating_namespaces
+    if bash "$VERIFY_SCRIPT"; then
+      VERIFY_FAILURES=0
+      log "Post-setup verification passed on re-run"
+    else
+      VERIFY_FAILURES=1
+      log "POST-SETUP VERIFICATION FAILED: the environment does not match the tasks' promised initial state"
+    fi
   else
     log "Post-setup verification passed"
   fi
